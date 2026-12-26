@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#245b42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="楓葉冒險">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>楓葉島・期末冒險任務</title>
+<style>
+:root{--green:#2e7651;--deep:#17452f;--lime:#a7d96b;--gold:#ffd66e;--orange:#e58b42;--ink:#263d31;--muted:#718276;--paper:#fffdf4;--bg:#eaf3df;--pink:#ef9a9a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#d9edc9 0%,#f7f1d8 58%,#e6f0d9 100%);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 14px calc(22px + env(safe-area-inset-bottom))}
+.app{max-width:680px;margin:auto}.hero{margin:12px 0 14px;padding:23px 20px;border:4px solid #245b42;border-radius:12px;color:#fff9df;background:linear-gradient(180deg,#79b95c 0%,#438d57 58%,#286747 100%);box-shadow:0 5px 0 #17452f,0 10px 20px #315b3b30;position:relative;overflow:hidden}.hero:after{content:"🍁";position:absolute;font-size:84px;right:12px;top:0;filter:drop-shadow(2px 3px 0 #245b42)}.eyebrow{font-size:11px;letter-spacing:2px;color:#fff2b7;font-weight:900}.hero h1{font-size:25px;margin:8px 0;text-shadow:2px 2px 0 #245b42}.hero p{margin:0;font-size:13px;color:#f6f4d9}.level{display:inline-block;margin-top:13px;padding:7px 11px;border:2px solid #8e5b2e;border-radius:8px;background:#ffe49a;color:#67421f;font-size:12px;font-weight:900;box-shadow:0 3px 0 #a86c36}
+.panel{background:#fffdf4;border:3px solid #b6c995;border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 4px 0 #8ba978,0 7px 15px #48633a12}.progress-head{display:flex;justify-content:space-between;align-items:center;font-weight:900}.big{font-size:26px;color:#367a4c}.bar{height:13px;background:#dfe8c9;border:2px solid #a9bd88;border-radius:5px;overflow:hidden;margin:10px 0 5px}.fill{height:100%;background:repeating-linear-gradient(90deg,#65b85e 0 12px,#8bd16d 12px 24px);width:0;transition:width .25s}.small{font-size:12px;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.daybtn{border:2px solid #9db77f;background:linear-gradient(#fff9df,#f3e8bc);border-radius:8px;padding:11px 5px;color:#3c593d;font-weight:900;font-size:13px;box-shadow:0 3px 0 #9db77f}.daybtn.active{background:linear-gradient(#ffe79b,#f5bd56);border-color:#a66a2d;color:#67421f;box-shadow:0 3px 0 #a66a2d}.daybtn small{display:block;font-weight:700;font-size:10px;opacity:.8;margin-top:3px}
+.section-title{font-size:17px;font-weight:900;margin:3px 0 12px;color:#315c3d}.task{display:flex;align-items:center;gap:10px;padding:12px 10px;border:2px solid #e5e8d2;border-radius:9px;margin:8px 0;background:#fffefa}.task.done{background:#eef8df;border-color:#91c37a}.time{width:92px;flex-shrink:0;font-size:12px;font-weight:900;color:#657a58}.subject{font-size:14px;font-weight:900}.desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}.taskbody{flex:1;min-width:0}.check{width:27px;height:27px;border-radius:7px;border:2px solid #b6c995;display:grid;place-items:center;color:white;font-weight:900;flex-shrink:0;background:#fff}.task.done .check{background:#4c9b58;border-color:#367a4c}.fixed{background:#fff5d8;border-color:#e6c36b}.fixed .subject{color:#966321}
+.subjects{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chip{font-size:11px;border:1px solid #b9c994;border-radius:6px;padding:6px 9px;background:#edf4dc;color:#426b3d;font-weight:900}
+.footer{text-align:center;color:#718276;font-size:11px;padding:12px}.btn{border:2px solid #8ba978;background:linear-gradient(#fff5d5,#eddda7);color:#4d633d;padding:11px 14px;border-radius:8px;font-weight:900;box-shadow:0 3px 0 #9db77f}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:12px;line-height:1.6;color:var(--muted)}.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#244e35;border:2px solid #f4d37b;color:#fff9df;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(min-width:600px){.days{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body><main class="app">
+<header class="hero"><div class="eyebrow">MAPLE ISLAND · ADVENTURE QUEST</div><h1>🍁 楓葉島・期末冒險任務</h1><p>勇者出發！完成每日任務，收集楓葉星星，解鎖知識地圖！</p><span class="level" id="level">🗡️ Lv.1 見習冒險家</span></header>
+<section class="panel">
+ <div class="progress-head"><span>🧭 冒險者任務進度</span><span class="big" id="progressText">0%</span></div>
+ <div class="bar"><div class="fill" id="progressFill"></div></div>
+ <div class="progress-head"><span class="small" id="taskCount">已完成 0 項</span><span class="small" id="starCount">⭐ 0 顆星</span></div>
+ <div class="subjects"><span class="chip">國語 L7–L12</span><span class="chip">數學 U6–U10</span><span class="chip">社會 U4–U5</span><span class="chip">自然 U3–U4</span><span class="chip">英文 L3–L4</span></div>
+</section>
+<section class="panel"><div class="section-title">🌳 楓葉島冒險地圖｜選擇關卡</div><div class="days" id="days"></div></section>
+<section class="panel"><div class="section-title" id="dayTitle">今日任務</div><div class="small" id="daySummary"></div><div id="tasks"></div></section>
+<section class="panel"><div class="section-title">🎒 冒險者守則</div><p class="note">每完成一項讀書任務，就能獲得 1 顆楓葉星星。休息、午睡和桌球是冒險補給時間，不列入打卡，也不影響完成率。打卡紀錄會自動保存在這台手機的瀏覽器中。</p><div class="btnrow"><button class="btn" id="reset">重設所有紀錄</button><button class="btn" id="installHelp">加入主畫面教學</button></div></section>
+<div class="footer">楓葉勇者加油！累積知識與勇氣，朝期末考最終關卡前進！ 🍁</div>
+</main><div class="toast" id="toast"></div>
+<script>
+const schedule = [{"date": "12/27（日）", "items": [["08:30–09:20", "國語", "L11 課文、語詞（配合學校進度）"], ["09:30–10:20", "數學", "U9 觀念理解、例題"], ["10:30–11:20", "社會", "U4-1 課文及重點整理"], ["14:30–16:30", "休息", "自由活動、親子時間"], ["19:00–19:45", "英文", "L3 單字及發音"], ["19:55–20:40", "自然", "U3-1 課文及重點"], ["20:50–21:30", "國語", "L10 語詞、注音複習（銜接 L11）"]]}, {"date": "1/1（五）", "items": [["08:30–09:20", "國語", "L12 課文及語詞（配合學校進度）"], ["09:30–10:20", "數學", "U10 觀念理解、例題"], ["10:30–11:20", "數學", "U9 習題練習及訂正"], ["14:30–15:20", "社會", "U4-2 課文及重點整理"], ["15:30–16:20", "自然", "U3-2 課文及重點"], ["19:00–19:45", "國語", "L11 語詞、注音及造句複習"], ["19:55–20:40", "英文", "L3 課文、句型練習"], ["20:50–21:30", "社會", "U4-1、U4-2 重點問答"]]}, {"date": "1/2（六）", "items": [["07:30–08:20", "自然", "U4-1 課文及重點"], ["08:30–09:20", "自然", "U4-2 課文及重點"], ["09:30–10:20", "數學", "U10 習題練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U4-3 課文及重點"], ["15:30–16:20", "英文", "L4 單字及發音"], ["19:00–19:45", "國語", "L12 語詞、注音及造句"], ["19:55–20:40", "數學", "U9、U10 易錯題整理"], ["20:50–21:30", "自然", "U3-1、U3-2 重點口頭測驗"]]}, {"date": "1/3（日）", "items": [["08:30–09:20", "國語", "L7、L8 課文及語詞"], ["09:30–10:20", "國語", "L9 課文及語詞"], ["10:30–11:20", "社會", "U5-1 課文及重點"], ["14:30–16:30", "休息", "自由活動、戶外活動"], ["19:00–19:45", "英文", "L4 課文及句型"], ["19:55–20:40", "自然", "U4-3 課文及重點"], ["20:50–21:30", "國語", "L7～L9 語詞小測驗"]]}, {"date": "1/9（六）", "items": [["07:30–08:20", "數學", "U6 觀念及基本題"], ["08:30–09:20", "數學", "U7、U8 觀念及易錯題"], ["09:30–10:20", "數學", "U6～U10 綜合練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U5-2 課文及重點"], ["15:30–16:20", "社會", "U5-3 課文及重點"], ["19:00–19:45", "國語", "L10 課文、語詞及造句"], ["19:55–20:40", "國語", "L11、L12 課文及重點複習"], ["20:50–21:30", "英文", "L3、L4 單字及句型總整理"]]}, {"date": "1/10（日）", "items": [["08:30–09:20", "國語", "L7～L12 語詞、注音、成語"], ["09:30–10:20", "國語", "閱讀理解、造句、綜合測驗"], ["10:30–11:20", "英文", "L3～L4 單字、句型小考"], ["14:30–16:30", "休息", "自由活動、放鬆"], ["19:00–19:45", "數學", "U9、U10 綜合測驗及訂正"], ["19:55–20:40", "社會", "U4、U5 全範圍重點測驗"], ["20:50–21:30", "自然", "U3、U4 全範圍重點測驗"]]}];
+const KEY='primary-school-final-quest-v1';
+let state={done:[],selected:0};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const $=id=>document.getElementById(id);
+const studyItems=()=>schedule.flatMap((d,di)=>d.items.map((it,ii)=>({it,di,ii})).filter(x=>!['休息','午睡','桌球'].includes(x.it[1])));
+function save(){localStorage.setItem(KEY,JSON.stringify(state));renderProgress()}
+function id(di,ii){return `${di}-${ii}`}
+function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項任務`;$('starCount').textContent=`⭐ ${done} 顆星`;$('level').textContent=pct===100?'👑 Lv.MAX 楓葉島傳說勇者':pct>=70?'⚔️ Lv.3 菁英冒險家':pct>=35?'🛡️ Lv.2 見習騎士':'🗡️ Lv.1 見習冒險家'}
+function renderDays(){$('days').innerHTML=schedule.map((d,i)=>`<button class="daybtn ${state.selected===i?'active':''}" data-day="${i}">第 ${i+1} 關<small>${d.date}</small></button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{state.selected=+b.dataset.day;save();render()}))}
+function renderTasks(){const d=schedule[state.selected];$('dayTitle').textContent=`🍄 ${d.date}｜第 ${state.selected+1} 關：冒險任務`;$('daySummary').textContent='完成讀書任務即可獲得星星，記得適時休息！';$('tasks').innerHTML=d.items.map((it,ii)=>{const fixed=['休息','午睡','桌球'].includes(it[1]),done=state.done.includes(id(state.selected,ii));return `<div class="task ${fixed?'fixed':''} ${done?'done':''}" ${fixed?'':'role="button" tabindex="0"'} data-task="${ii}"><div class="time">${it[0]}</div><div class="taskbody"><div class="subject">${it[1]} ${fixed?(it[1]==='桌球'?'🏓':it[1]==='午睡'?'😴':'🌈'):''}</div><div class="desc">${it[2]}</div></div>${fixed?'<span>💛</span>':`<div class="check">${done?'✓':''}</div>`}</div>`}).join('');document.querySelectorAll('[data-task]').forEach(el=>{const toggle=()=>{const k=id(state.selected,+el.dataset.task);state.done=state.done.includes(k)?state.done.filter(x=>x!==k):[...state.done,k];save();renderTasks();if(state.done.includes(k))toast('任務完成！獲得 1 顆楓葉星星 🍁')};el.addEventListener('click',toggle);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});const n=d.items.filter((it,ii)=>!['休息','午睡','桌球'].includes(it[1])&&state.done.includes(id(state.selected,ii))).length;const total=d.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length;$('daySummary').textContent=`本關已完成 ${n}/${total} 項任務 · ${Math.round(n/total*100)}%`}
+function render(){renderDays();renderTasks();renderProgress()}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
+$('reset').addEventListener('click',()=>{if(confirm('確定要清除所有打卡紀錄嗎？此動作無法復原。')){state.done=[];save();render();toast('紀錄已重設')}})
+$('installHelp').addEventListener('click',()=>alert('iPhone 安裝方式：先將這個網站部署到 HTTPS 網址，再用 Safari 開啟，點「分享」→「加入主畫面」→「加入」。'))
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></body></html>
