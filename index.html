@@ -454,7 +454,7 @@ function renderTasks(){
  const rows=[];
  groups.forEach((group,i)=>{
   if(selectedSubject!==-1 &&
-     group[0]!==subjects[selectedSubject].name)return;
+     group[0]!==subjects[selectedSubject].name.split('｜')[0])return;
 
   group.slice(1).forEach((task,j)=>{
    const id=`${date}-${i}-${j}`;
