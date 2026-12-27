@@ -37,11 +37,34 @@
 .island.active{outline:2px solid #fff0b8;transform:translateY(-2px);filter:brightness(1.1)}
 @media(max-width:420px){.world-stage{height:330px}.island{padding:7px 8px!important}.island strong{font-size:10px}}
 
+
+/* FULL WORLD MODE: the 3D academy becomes the page background */
+html,body{min-height:100%;background:#17283d!important}
+body{padding:0!important;overflow-x:hidden}
+.app{max-width:1100px;width:100%;margin:0 auto;padding:12px 14px 40px;position:relative;z-index:2;pointer-events:none}
+.app>*{pointer-events:auto}
+.hero{margin:0 auto 12px;max-width:900px;background:linear-gradient(135deg,#211a36d9,#59436fd9 58%,#293a4ed9);backdrop-filter:blur(9px)}
+.panel{background:linear-gradient(145deg,#fffdf2ed,#f4ecd9e8);backdrop-filter:blur(8px)}
+.world-stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;z-index:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 55%,#9bc8d3 0%,#6e9eae 42%,#263d59 100%)!important;box-shadow:none!important;touch-action:none!important}
+#threeMapCanvas{width:100%!important;height:100%!important}
+.world-hint{bottom:14px;font-size:12px;padding:8px 14px;max-width:420px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90vw}
+.world-loading{font-size:16px}
+.map-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;position:static!important}
+.map-panel>.section-title,.map-intro,.map-panel>.island-map,.map-tools{display:none!important}
+.app>.panel:not(.map-panel){max-width:900px;margin:12px auto;box-shadow:0 10px 30px #08132255}
+.app>.panel:nth-of-type(1){position:relative}
+#tasks{max-height:55vh;overflow:auto}
+@media(max-width:600px){.app{padding:8px 9px 28px}.hero{padding:15px 14px}.hero h1{font-size:21px}.world-hint{font-size:10px}.app>.panel:not(.map-panel){margin:9px auto;padding:12px}}
+
+/* Readable floating control panels above the immersive world */
+.app>.panel:not(.map-panel){border-color:#d5bd80}
+.app>.panel:nth-of-type(1){background:#fff9e9e8}
+.app>.panel:nth-of-type(3),.app>.panel:nth-of-type(4),.app>.panel:nth-of-type(5){background:#fffaf0f2}
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body><main class="app">
-<header class="hero"><div class="eyebrow">ARCANE ACADEMY · FINAL EXAM TRIALS</div><h1>✦ 魔法學院・期末試煉島</h1><p>歡迎來到魔法學院！探索五大學院領域，完成知識試煉，點亮你的學習地圖。</p><span class="level" id="level">🪄 一年級・見習巫師</span></header>
+<header class="hero"><div class="eyebrow">ARCANE ACADEMY · FINAL EXAM TRIALS</div><h1>✦ 魔法學院・期末試煉島</h1><p>五科浮島、村民、建設與環島火車，會隨著每日學習逐步成長。</p><span class="level" id="level">🪄 一年級・見習巫師</span></header>
 <section class="panel">
  <div class="progress-head"><span>📜 魔法學院總試煉進度</span><span class="big" id="progressText">0%</span></div>
  <div class="bar"><div class="fill" id="progressFill"></div></div>
@@ -50,7 +73,7 @@
 </section>
 <section class="panel map-panel"><div class="section-title">🗺️ 五大學院領域｜探索試煉島</div><p class="map-intro">這是一座可旋轉、縮放的 3D 魔法群島。每座立體浮島代表一個學科；點選島嶼或下方學院名稱，即可查看該科任務。完成複習後，島嶼會亮起專屬魔法光芒。</p><div class="world-stage" id="worldStage">
  <canvas id="threeMapCanvas" aria-label="可旋轉探索的五大魔法學院立體浮島地圖"></canvas>
- <div class="world-hint">拖曳旋轉地圖・雙指或滾輪縮放・點選浮島探索</div>
+ <div class="world-hint">拖曳環視魔法群島・滾輪縮放・點選浮島查看今日進度</div>
  <div class="world-loading" id="worldLoading">正在召喚立體試煉島…</div>
 </div>
 <div class="island-map" id="islandMap"></div><div class="map-tools"><p class="note" id="mapHint">選擇一座學院島，開始探索。</p><button class="filter-clear active" id="allSubjects">顯示全部學科</button></div></section><section class="panel"><div class="section-title">🕰️ 試煉日程｜選擇日期</div><div class="days" id="days"></div></section>
@@ -69,7 +92,7 @@ const $=id=>document.getElementById(id);
 const studyItems=()=>schedule.flatMap((d,di)=>d.items.map((it,ii)=>({it,di,ii})).filter(x=>!['休息','午睡','桌球'].includes(x.it[1])));
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderProgress()}
 function id(di,ii){return `${di}-${ii}`}
-function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';renderIslands()}
+function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';const bySubject={};houses.forEach(h=>{const a=studyItems().filter(x=>x.it[1]===h.subject);bySubject[h.subject]=a.filter(x=>state.done.includes(id(x.di,x.ii))).length});window.dispatchEvent(new CustomEvent('academyProgress',{detail:bySubject}));renderIslands()}
 function renderIslands(){const all=studyItems();$('islandMap').innerHTML=houses.map(h=>{const tasks=all.filter(x=>x.it[1]===h.subject);const done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;const pct=tasks.length?Math.round(done/tasks.length*100):0;return `<button class="island ${selectedSubject===h.subject?'active':''}" data-subject="${h.subject}"><span class="crest">${h.crest}</span><strong>${h.name}</strong><small>${h.subject} · ${done}/${tasks.length} 試煉</small><div class="mini-bar"><i style="width:${pct}%"></i></div></button>`}).join('');document.querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{selectedSubject=b.dataset.subject;renderIslands();renderTasks();$('allSubjects').classList.remove('active');$('mapHint').textContent=`目前探索：${houses.find(h=>h.subject===selectedSubject).name}。點「顯示全部學科」可回到完整任務。`}));$('allSubjects').onclick=()=>{selectedSubject='全部';renderIslands();renderTasks();$('allSubjects').classList.add('active');$('mapHint').textContent='已顯示全部學科任務。'};$('allSubjects').classList.toggle('active',selectedSubject==='全部')}
 function renderDays(){$('days').innerHTML=schedule.map((d,i)=>`<button class="daybtn ${state.selected===i?'active':''}" data-day="${i}">第 ${i+1} 關<small>${d.date}</small></button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{state.selected=+b.dataset.day;save();render()}))}
 function renderTasks(){const d=schedule[state.selected];$('dayTitle').textContent=`✦ ${d.date}｜第 ${state.selected+1} 日試煉`;$('tasks').innerHTML=d.items.map((it,ii)=>{const fixed=['休息','午睡','桌球'].includes(it[1]),done=state.done.includes(id(state.selected,ii));if(!fixed&&selectedSubject!=='全部'&&it[1]!==selectedSubject)return '';return `<div class="task ${fixed?'fixed':''} ${done?'done':''}" ${fixed?'':'role="button" tabindex="0"'} data-task="${ii}"><div class="time">${it[0]}</div><div class="taskbody"><div class="subject">${it[1]} ${fixed?(it[1]==='桌球'?'🏓':it[1]==='午睡'?'😴':'🌙'):''}</div><div class="desc">${it[2]}</div></div>${fixed?'<span>✧</span>':`<div class="check">${done?'✓':''}</div>`}</div>`}).join('');document.querySelectorAll('[data-task]').forEach(el=>{const toggle=()=>{const k=id(state.selected,+el.dataset.task);state.done=state.done.includes(k)?state.done.filter(x=>x!==k):[...state.done,k];save();renderTasks();if(state.done.includes(k))toast('試煉完成！獲得 1 枚魔法印記 ✦')};el.addEventListener('click',toggle);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});const n=d.items.filter((it,ii)=>!['休息','午睡','桌球'].includes(it[1])&&state.done.includes(id(state.selected,ii))).length;const total=d.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length;$('daySummary').textContent=`本日已完成 ${n}/${total} 項試煉 · ${Math.round(n/total*100)}%`+(selectedSubject==='全部'?'':` · 正在查看：${selectedSubject}`)}
@@ -236,6 +259,65 @@ if (canvas && stage) {
       c.position.set(x,y,z);scene.add(c);clouds.push(c);
     }
 
+
+    // Living academy: villagers, railway, a moving train, and progress-unlocked buildings.
+    const villagePeople=[];
+    const peopleColors=[0xe8b46b,0x8db7d9,0xd99bb7,0x9bc78b,0xc5a5e8];
+    function makeVillager(parent,x,z,index){
+      const v=new THREE.Group();v.position.set(x,.62,z);
+      const robe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,.42,7),new THREE.MeshStandardMaterial({color:peopleColors[index%peopleColors.length]}));robe.position.y=.22;v.add(robe);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xf1c9a2}));head.position.y=.52;v.add(head);
+      const hat=new THREE.Mesh(new THREE.ConeGeometry(.16,.25,7),new THREE.MeshStandardMaterial({color:0x55406f}));hat.position.y=.72;v.add(hat);
+      parent.add(v);villagePeople.push({mesh:v,baseX:x,baseZ:z,phase:index*1.7});return v;
+    }
+    const growth=[];
+    islandGroups.forEach((g,i)=>{
+      makeVillager(g,-.45,.9,i);makeVillager(g,.8,-.85,i+2);
+      const extra=new THREE.Group();extra.position.set(.95,.55,.1);g.add(extra);
+      // Three visible construction milestones per subject island.
+      for(let j=0;j<3;j++){
+        const b=new THREE.Group();b.position.set(-1.05+j*.72,.58,-.95);
+        const base=new THREE.Mesh(new THREE.BoxGeometry(.42,.38,.42),mats.white);base.position.y=.19;b.add(base);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.34,.38,4),new THREE.MeshStandardMaterial({color:subjectData[i].color}));roof.position.y=.55;roof.rotation.y=Math.PI/4;b.add(roof);
+        extra.add(b);b.visible=false;growth.push({mesh:b,subject:subjectData[i].subject,level:j+1});
+      }
+      g.userData.growthGroup=extra;
+    });
+    // A golden railway loops around the central academy, with sleepers and a moving train.
+    const railPoints=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*2;railPoints.push(new THREE.Vector3(Math.cos(a)*7.1,-.78,Math.sin(a)*5.9));}
+    const railCurve=new THREE.CatmullRomCurve3(railPoints);
+    const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,180,.055,6,false),new THREE.MeshStandardMaterial({color:0xd6b46d,metalness:.55,roughness:.4}));scene.add(rail);
+    const sleeperMat=new THREE.MeshStandardMaterial({color:0x654b42});
+    for(let i=0;i<48;i++){const p=railCurve.getPoint(i/48);const sl=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.18),sleeperMat);sl.position.copy(p);sl.rotation.y=Math.atan2(p.z,p.x)+Math.PI/2;scene.add(sl);}
+    const train=new THREE.Group();
+    const trainBody=new THREE.Mesh(new THREE.BoxGeometry(.9,.42,.55),new THREE.MeshStandardMaterial({color:0xb94f55,metalness:.2,roughness:.5}));trainBody.position.y=.22;train.add(trainBody);
+    const trainCab=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.48),new THREE.MeshStandardMaterial({color:0xf0d18b}));trainCab.position.set(-.12,.62,0);train.add(trainCab);
+    const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.25,8),new THREE.MeshStandardMaterial({color:0x493d4a}));chimney.position.set(.28,.58,0);train.add(chimney);
+    const wheelMat=new THREE.MeshStandardMaterial({color:0x332d3c,metalness:.4});
+    for(const x of [-.28,.28])for(const z of [-.23,.23]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.07,12),wheelMat);w.rotation.x=Math.PI/2;w.position.set(x,.06,z);train.add(w);}
+    scene.add(train);
+    const smoke=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+i*.025,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));scene.add(puff);smoke.push(puff);}
+    function applyAcademyProgress(data){
+      growth.forEach(o=>{o.mesh.visible=(data[o.subject]||0)>=o.level*2;});
+      islandGroups.forEach(g=>{const n=data[g.userData.subject]||0;g.userData.glow.intensity=n?Math.min(2.8,.5+n*.12):.25;});
+    }
+    window.addEventListener('academyProgress',e=>applyAcademyProgress(e.detail||{}));
+    // Restore construction levels from the learner's saved check-ins.
+    try{
+      const saved=JSON.parse(localStorage.getItem('primary-school-final-quest-v1')||'{}');
+      const done=saved.done||[];const totals={};subjectData.forEach(d=>totals[d.subject]=0);
+      const scheduleData=[
+        [['國語'],['數學'],['社會'],['休息'],['英文'],['自然'],['國語']],
+        [['國語'],['數學'],['數學'],['社會'],['自然'],['國語'],['英文'],['社會']],
+        [['自然'],['自然'],['數學'],['桌球'],['午睡'],['社會'],['英文'],['國語'],['數學'],['自然']],
+        [['國語'],['國語'],['社會'],['休息'],['英文'],['自然'],['國語']],
+        [['數學'],['數學'],['數學'],['桌球'],['午睡'],['社會'],['社會'],['國語'],['國語'],['英文']],
+        [['國語'],['國語'],['英文'],['休息'],['數學'],['社會'],['自然']]
+      ];
+      done.forEach(key=>{const parts=String(key).split('-').map(Number);const subject=scheduleData[parts[0]]?.[parts[1]]?.[0];if(subject&&totals[subject]!==undefined)totals[subject]++;});
+      applyAcademyProgress(totals);
+    }catch(e){console.warn('Could not restore academy growth',e)}
+
     const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
     let down=null, dragging=false;
     canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,theta,phi};dragging=false;canvas.setPointerCapture(e.pointerId)});
@@ -279,6 +361,9 @@ if (canvas && stage) {
         g.userData.crystal.material.emissiveIntensity=active?.9:.28;
       });
       clouds.forEach((c,i)=>{c.position.x+=Math.sin(t*.12+i)*.0009;c.position.z+=Math.cos(t*.1+i)*.0009});
+      const trainPos=railCurve.getPoint((t*.025)%1);const trainTan=railCurve.getTangent((t*.025)%1);train.position.copy(trainPos);train.position.y=-.63;train.rotation.y=Math.atan2(trainTan.x,trainTan.z);
+      smoke.forEach((p,i)=>{p.position.set(train.position.x+.28+i*.12,train.position.y+.85+i*.18,train.position.z);p.material.opacity=.45-i*.1;});
+      villagePeople.forEach((v,i)=>{v.mesh.position.x=v.baseX+Math.sin(t*.8+v.phase)*.06;v.mesh.position.z=v.baseZ+Math.cos(t*.65+v.phase)*.05;v.mesh.position.y=.62+Math.abs(Math.sin(t*1.5+v.phase))*.025;});
       castle.rotation.y=Math.sin(t*.25)*.025;
       renderer.render(scene,camera);
     }
