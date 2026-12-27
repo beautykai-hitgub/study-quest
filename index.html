@@ -20,6 +20,22 @@
 .subjects{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chip{font-size:11px;border:1px solid #cbb987;border-radius:20px;padding:6px 9px;background:#f4ecd9;color:#57466b;font-weight:900}.footer{text-align:center;color:#e8dfd0;font-size:11px;padding:12px}.btn{border:1px solid #bba46e;background:linear-gradient(#fff7df,#e9d7a8);color:#493753;padding:11px 14px;border-radius:20px;font-weight:900;box-shadow:0 3px 0 #b39b66}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:12px;line-height:1.6;color:var(--muted)}.toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#302342;border:1px solid #e3ca8d;color:#fff8e8;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
 .map-panel{background:linear-gradient(145deg,#e8e0ce,#d8d0bd);overflow:hidden}.map-intro{font-size:12px;color:#655b6b;line-height:1.6;margin:-5px 0 12px}.island-map{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:15px 12px;border:1px solid #b6a988;border-radius:15px;background:radial-gradient(ellipse at 50% 50%,#e9e0c8,#c8c3b5 70%,#aab4ad);overflow:hidden}.island-map:before{content:"✧　·　✦　　·　✧";position:absolute;top:8px;left:12px;color:#fff9e8;font-size:16px;letter-spacing:8px;opacity:.8}.island{position:relative;min-height:112px;border:1px solid #b9a36f;border-radius:42% 48% 38% 44% / 38% 40% 50% 48%;padding:17px 10px 12px;background:linear-gradient(145deg,#f9f2df,#d9c9a4);box-shadow:inset 0 -8px 0 #b7a47d,0 5px 0 #9e9279,0 8px 12px #463c3325;color:#40334f;text-align:center;cursor:pointer;transition:transform .15s,border .15s}.island:nth-child(2){background:linear-gradient(145deg,#e8e2f2,#b6a7ca);box-shadow:inset 0 -8px 0 #9b8bb4,0 5px 0 #897c9c,0 8px 12px #463c3325}.island:nth-child(3){background:linear-gradient(145deg,#e7ead8,#b8c49b);box-shadow:inset 0 -8px 0 #91a17b,0 5px 0 #83906e,0 8px 12px #463c3325}.island:nth-child(4){background:linear-gradient(145deg,#f0e0d3,#d2aa91);box-shadow:inset 0 -8px 0 #b68b72,0 5px 0 #98745f,0 8px 12px #463c3325}.island:nth-child(5){grid-column:1/-1;max-width:58%;justify-self:center;background:linear-gradient(145deg,#d9e7ed,#a5bfca);box-shadow:inset 0 -8px 0 #809eab,0 5px 0 #718e99,0 8px 12px #463c3325}.island.active{outline:3px solid #f8e6a8;transform:translateY(-3px);filter:saturate(1.12)}.island .crest{font-size:25px;display:block;margin-bottom:3px}.island strong{display:block;font-size:13px}.island small{display:block;font-size:10px;margin-top:4px;color:#554b60}.island .mini-bar{height:5px;background:#ffffffa8;border-radius:8px;margin:7px 12px 0;overflow:hidden}.island .mini-bar i{display:block;height:100%;background:#594477;border-radius:8px}.map-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.map-tools .note{margin:0}.filter-clear{border:1px solid #b8a778;background:#fff9e9;color:#51415e;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:900}.filter-clear.active{background:#594477;color:#fff8e8}
 @media(min-width:600px){.days{grid-template-columns:repeat(6,1fr)}.island-map{grid-template-columns:repeat(5,minmax(0,1fr))}.island{min-height:140px}.island:nth-child(5){grid-column:auto;max-width:none}}
+
+.world-stage{position:relative;width:100%;height:390px;border:1px solid #b6a988;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#9bc8d3 0%,#6e9eae 42%,#38566e 100%);box-shadow:inset 0 0 50px #17283d66;margin:10px 0 12px;touch-action:pan-y}
+#threeMapCanvas{display:block;width:100%;height:100%;outline:none;cursor:grab}
+#threeMapCanvas:active{cursor:grabbing}
+.world-hint{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;color:#fff7df;font-size:10px;letter-spacing:.3px;text-shadow:0 2px 5px #18223b;background:#1e304c80;border:1px solid #ffffff38;border-radius:20px;padding:6px 8px;pointer-events:none}
+.world-loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff7df;font-weight:900;font-size:13px;background:#26334a88;pointer-events:none;transition:opacity .4s}
+.world-loading.hidden{opacity:0}
+.island-map{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:2px 0 0;border:0;background:none;overflow:visible}
+.island-map:before{display:none}
+.island{min-height:0!important;max-width:none!important;grid-column:auto!important;justify-self:auto!important;border-radius:22px!important;padding:8px 10px!important;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 #897c9c,0 5px 10px #463c3325!important}
+.island .crest{font-size:18px;margin:0}
+.island strong{font-size:11px}
+.island small,.island .mini-bar{display:none}
+.island.active{outline:2px solid #fff0b8;transform:translateY(-2px);filter:brightness(1.1)}
+@media(max-width:420px){.world-stage{height:330px}.island{padding:7px 8px!important}.island strong{font-size:10px}}
+
 </style>
 </head>
 <body><main class="app">
@@ -30,7 +46,12 @@
  <div class="progress-head"><span class="small" id="taskCount">已完成 0 項試煉</span><span class="small" id="starCount">✦ 0 枚魔法印記</span></div>
  <div class="subjects"><span class="chip">📚 咒語圖書館｜國語</span><span class="chip">🔮 符文高塔｜數學</span><span class="chip">🏛️ 時光迴廊｜社會</span><span class="chip">🌿 自然奇術學院｜自然</span><span class="chip">🦉 國際魔法交流所｜英文</span></div>
 </section>
-<section class="panel map-panel"><div class="section-title">🗺️ 五大學院領域｜探索試煉島</div><p class="map-intro">每座浮島代表一個學科領域。點選島嶼，可以查看該學科在目前日期的任務；島上的進度會隨完成度逐漸點亮。</p><div class="island-map" id="islandMap"></div><div class="map-tools"><p class="note" id="mapHint">選擇一座學院島，開始探索。</p><button class="filter-clear active" id="allSubjects">顯示全部學科</button></div></section><section class="panel"><div class="section-title">🕰️ 試煉日程｜選擇日期</div><div class="days" id="days"></div></section>
+<section class="panel map-panel"><div class="section-title">🗺️ 五大學院領域｜探索試煉島</div><p class="map-intro">這是一座可旋轉、縮放的 3D 魔法群島。每座立體浮島代表一個學科；點選島嶼或下方學院名稱，即可查看該科任務。完成複習後，島嶼會亮起專屬魔法光芒。</p><div class="world-stage" id="worldStage">
+ <canvas id="threeMapCanvas" aria-label="可旋轉探索的五大魔法學院立體浮島地圖"></canvas>
+ <div class="world-hint">拖曳旋轉地圖・雙指或滾輪縮放・點選浮島探索</div>
+ <div class="world-loading" id="worldLoading">正在召喚立體試煉島…</div>
+</div>
+<div class="island-map" id="islandMap"></div><div class="map-tools"><p class="note" id="mapHint">選擇一座學院島，開始探索。</p><button class="filter-clear active" id="allSubjects">顯示全部學科</button></div></section><section class="panel"><div class="section-title">🕰️ 試煉日程｜選擇日期</div><div class="days" id="days"></div></section>
 <section class="panel"><div class="section-title" id="dayTitle">今日任務</div><div class="small" id="daySummary"></div><div id="tasks"></div></section>
 <section class="panel"><div class="section-title">📖 學院守則</div><p class="note">每完成一項讀書任務，就能獲得 1 枚魔法印記。休息、午睡和桌球是補充魔力的時間，不列入打卡，也不影響完成率。打卡紀錄會自動保存在這台手機的瀏覽器中。</p><div class="btnrow"><button class="btn" id="reset">重設所有紀錄</button><button class="btn" id="installHelp">加入主畫面教學</button></div></section>
 <div class="footer">願知識與勇氣成為你的魔法。完成所有試煉，迎接期末考！ ✦</div>
@@ -55,5 +76,226 @@ function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setT
 $('reset').addEventListener('click',()=>{if(confirm('確定要清除所有打卡紀錄嗎？此動作無法復原。')){state.done=[];save();render();toast('試煉紀錄已重設')}})
 $('installHelp').addEventListener('click',()=>alert('iPhone 安裝方式：先將這個網站部署到 HTTPS 網址，再用 Safari 開啟，點「分享」→「加入主畫面」→「加入」。'))
 render();
+
+window.addEventListener('selectSubject', (e) => {
+  selectedSubject = e.detail || '全部';
+  renderIslands();
+  renderTasks();
+  $('allSubjects').classList.toggle('active', selectedSubject === '全部');
+  $('mapHint').textContent = selectedSubject === '全部'
+    ? '已顯示全部學科任務。'
+    : `目前探索：${houses.find(h=>h.subject===selectedSubject)?.name || selectedSubject}。`;
+});
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-</script></body></html>
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas = document.getElementById('threeMapCanvas');
+const loading = document.getElementById('worldLoading');
+const stage = document.getElementById('worldStage');
+if (canvas && stage) {
+  try {
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x6e9eae, 19, 38);
+    const camera = new THREE.PerspectiveCamera(38, stage.clientWidth/stage.clientHeight, 0.1, 100);
+    let radius = 18, theta = 0.25, phi = 1.02;
+    const target = new THREE.Vector3(0, 0.6, 0);
+    function updateCamera(){
+      phi = Math.max(0.55, Math.min(1.35, phi));
+      radius = Math.max(12, Math.min(25, radius));
+      camera.position.set(
+        target.x + radius*Math.sin(phi)*Math.sin(theta),
+        target.y + radius*Math.cos(phi),
+        target.z + radius*Math.sin(phi)*Math.cos(theta)
+      );
+      camera.lookAt(target);
+    }
+    updateCamera();
+
+    scene.add(new THREE.HemisphereLight(0xe9f5ff, 0x5d604f, 2.0));
+    const sun = new THREE.DirectionalLight(0xffe4b2, 3.0);
+    sun.position.set(-7, 13, 8); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x8fc9ff, 1.2);
+    fill.position.set(8,5,-8); scene.add(fill);
+
+    const ocean = new THREE.Mesh(
+      new THREE.CircleGeometry(15, 64),
+      new THREE.MeshStandardMaterial({color:0x548fa8, roughness:.8, metalness:.05})
+    );
+    ocean.rotation.x = -Math.PI/2; ocean.position.y = -2.6; scene.add(ocean);
+
+    const mats = {
+      stone:new THREE.MeshStandardMaterial({color:0x827b83,roughness:1}),
+      grass:new THREE.MeshStandardMaterial({color:0x83b86d,roughness:1}),
+      grass2:new THREE.MeshStandardMaterial({color:0x9acb78,roughness:1}),
+      gold:new THREE.MeshStandardMaterial({color:0xe6bd65,metalness:.25,roughness:.55}),
+      white:new THREE.MeshStandardMaterial({color:0xf1e8d2,roughness:.9}),
+      wood:new THREE.MeshStandardMaterial({color:0x815a43,roughness:1}),
+      roof:new THREE.MeshStandardMaterial({color:0x795a9e,roughness:.8}),
+      water:new THREE.MeshStandardMaterial({color:0x78c8df,roughness:.3,metalness:.1})
+    };
+    const islandGroups = [];
+    const subjectData = [
+      {subject:'國語', name:'咒語圖書館', color:0x9b7ac2, pos:[-4.5,0,-2.8], kind:0},
+      {subject:'數學', name:'符文高塔', color:0x6f83c8, pos:[0,0,-4.5], kind:1},
+      {subject:'社會', name:'時光迴廊', color:0xd7a75e, pos:[4.5,0,-2.7], kind:2},
+      {subject:'自然', name:'自然奇術學院', color:0x75ad72, pos:[-2.6,0,3.1], kind:3},
+      {subject:'英文', name:'魔法交流所', color:0x65aeb9, pos:[2.7,0,3.2], kind:4}
+    ];
+    function box(parent, w,h,d, material,x,y,z, rotY=0){
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+      m.position.set(x,y,z);m.rotation.y=rotY;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+    }
+    function cone(parent,r,h,material,x,y,z,segments=6){
+      const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),material);
+      m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+    }
+    function tree(parent,x,z,s=1){
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.09*s,.13*s,.48*s,5),mats.wood);
+      trunk.position.set(x,.47*s,z);trunk.castShadow=true;parent.add(trunk);
+      cone(parent,.48*s,.9*s,new THREE.MeshStandardMaterial({color:0x477e55}),x,.98*s,z,6);
+      cone(parent,.34*s,.72*s,new THREE.MeshStandardMaterial({color:0x6d9d5d}),x,1.35*s,z,6);
+    }
+    function makeBuilding(parent, kind, accent){
+      const accentMat=new THREE.MeshStandardMaterial({color:accent,roughness:.7});
+      if(kind===1){
+        box(parent,.95,1.35,.95,mats.white,0,1.0,0);
+        cone(parent,.78,.95,accentMat,0,2.12,0,6);
+        const spire= new THREE.Mesh(new THREE.ConeGeometry(.12,.8,6),mats.gold); spire.position.set(0,2.95,0);parent.add(spire);
+      } else if(kind===0){
+        box(parent,1.45,.9,1.05,mats.white,0,.78,0);
+        box(parent,.32,.7,.32,mats.wood,-.48,1.55,0);
+        box(parent,.32,.7,.32,mats.wood,.48,1.55,0);
+        cone(parent,.48,.65,accentMat,-.48,2.18,0,4);
+        cone(parent,.48,.65,accentMat,.48,2.18,0,4);
+        box(parent,1.65,.18,1.2,accentMat,0,1.3,0);
+      } else {
+        box(parent,1.35,.95,1.1,mats.white,0,.8,0);
+        cone(parent,.95,.75,accentMat,0,1.65,0,5);
+        box(parent,.28,.55,.08,mats.wood,0,.62,.57);
+      }
+    }
+    const clickable=[];
+    subjectData.forEach((d,i)=>{
+      const g=new THREE.Group();g.position.set(...d.pos);scene.add(g);g.userData.subject=d.subject;
+      const rock=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.05,.95,6,1),mats.stone);
+      rock.position.y=-.25;rock.rotation.y=Math.PI/6;rock.castShadow=true;rock.receiveShadow=true;g.add(rock);
+      const grass=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.35,.38,6,1),i%2?mats.grass2:mats.grass);
+      grass.position.y=.38;grass.rotation.y=Math.PI/6;grass.castShadow=true;grass.receiveShadow=true;g.add(grass);
+      // Small cliff facets give the floating island a layered low-poly silhouette.
+      for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        const peb=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,4),mats.stone);
+        peb.position.set(Math.cos(a)*2.05,-.72,Math.sin(a)*2.05);peb.rotation.z=Math.PI;g.add(peb);
+      }
+      makeBuilding(g,d.kind,d.color);
+      tree(g,-1.25,.65,.85);tree(g,1.35,-.55,.72);
+      const path=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,1.5),new THREE.MeshStandardMaterial({color:0xd6c49b}));
+      path.position.set(.65,.59,.9);path.rotation.y=-.5;g.add(path);
+      const glow=new THREE.PointLight(d.color,0,4);glow.position.set(0,1.8,0);g.add(glow);g.userData.glow=glow;
+      // Floating rune crystals
+      const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.35,metalness:.3}));
+      crystal.position.set(0,3.05,0);g.add(crystal);g.userData.crystal=crystal;
+      g.userData.baseY=0;clickable.push(g);islandGroups.push(g);
+    });
+    // Central academy castle
+    const castle=new THREE.Group();scene.add(castle);
+    box(castle,2.1,1.6,1.7,mats.white,0,.8,0);
+    box(castle,.55,2.5,.55,mats.white,-.85,1.25,-.45);
+    box(castle,.55,2.5,.55,mats.white,.85,1.25,-.45);
+    cone(castle,.55,.85,mats.roof,-.85,2.95,-.45,6);
+    cone(castle,.55,.85,mats.roof,.85,2.95,-.45,6);
+    cone(castle,.9,1.1,mats.gold,0,2.15,.15,6);
+    box(castle,.38,.75,.08,mats.wood,0,.48,.88);
+    const castleLight=new THREE.PointLight(0xffd77a,1.5,7);castleLight.position.set(0,2.5,0);castle.add(castleLight);
+
+    // Floating clouds around the archipelago
+    const cloudMat=new THREE.MeshStandardMaterial({color:0xf5f4ee,transparent:true,opacity:.72,roughness:1});
+    const clouds=[];
+    for(let i=0;i<11;i++){
+      const c=new THREE.Group();
+      const x=Math.cos(i*2.4)*(7.2+(i%3)),z=Math.sin(i*2.4)*(6.2+(i%2)),y=-.3+(i%4)*.25;
+      for(let j=0;j<4;j++){
+        const puff=new THREE.Mesh(new THREE.SphereGeometry(.48+(j%2)*.12,8,6),cloudMat);
+        puff.position.set((j-1.5)*.42,Math.sin(j)*.12,Math.cos(j*2)*.2);c.add(puff);
+      }
+      c.position.set(x,y,z);scene.add(c);clouds.push(c);
+    }
+
+    const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+    let down=null, dragging=false;
+    canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,theta,phi};dragging=false;canvas.setPointerCapture(e.pointerId)});
+    canvas.addEventListener('pointermove',e=>{
+      if(!down)return;
+      const dx=e.clientX-down.x,dy=e.clientY-down.y;
+      if(Math.abs(dx)+Math.abs(dy)>4)dragging=true;
+      if(dragging){theta=down.theta-dx*.008;phi=down.phi+dy*.006;updateCamera();}
+    });
+    canvas.addEventListener('pointerup',e=>{
+      if(!down)return;
+      if(!dragging){
+        const r=canvas.getBoundingClientRect();
+        pointer.x=((e.clientX-r.left)/r.width)*2-1;
+        pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+        raycaster.setFromCamera(pointer,camera);
+        const hits=raycaster.intersectObjects(clickable,true);
+        if(hits.length){
+          let obj=hits[0].object;while(obj && !obj.userData.subject)obj=obj.parent;
+          if(obj)window.dispatchEvent(new CustomEvent('selectSubject',{detail:obj.userData.subject}));
+        }
+      }
+      down=null;
+    });
+    canvas.addEventListener('wheel',e=>{e.preventDefault();radius+=e.deltaY*.012;updateCamera();},{passive:false});
+    let touchDist=0;
+    canvas.addEventListener('touchstart',e=>{if(e.touches.length===2)touchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+    canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);radius+= (touchDist-d)*.025;touchDist=d;updateCamera();}},{passive:true});
+
+    const clock=new THREE.Clock();
+    function animate(){
+      requestAnimationFrame(animate);
+      const t=clock.getElapsedTime();
+      islandGroups.forEach((g,i)=>{
+        g.position.y=Math.sin(t*1.15+i)*.09;
+        g.rotation.y=Math.sin(t*.22+i)*.035;
+        const active=document.querySelector(`.island[data-subject="${g.userData.subject}"]`)?.classList.contains('active');
+        g.userData.glow.intensity=active?1.8:.35;
+        g.userData.crystal.rotation.y=t*.65+i;
+        g.userData.crystal.rotation.x=Math.sin(t+i)*.25;
+        g.userData.crystal.material.emissiveIntensity=active?.9:.28;
+      });
+      clouds.forEach((c,i)=>{c.position.x+=Math.sin(t*.12+i)*.0009;c.position.z+=Math.cos(t*.1+i)*.0009});
+      castle.rotation.y=Math.sin(t*.25)*.025;
+      renderer.render(scene,camera);
+    }
+    function resize(){
+      const w=stage.clientWidth,h=stage.clientHeight;
+      camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+    }
+    new ResizeObserver(resize).observe(stage);
+    updateCamera();animate();
+    loading.classList.add('hidden');
+    setTimeout(()=>loading.remove(),500);
+    window.addEventListener('selectSubject',e=>{
+      islandGroups.forEach(g=>{g.userData.glow.intensity=g.userData.subject===e.detail?2:.35});
+    });
+  } catch(err) {
+    console.error('3D map could not start',err);
+    loading.textContent='立體地圖載入失敗，請確認網路連線後重新整理。';
+  }
+}
+</script>
+
+</body></html>
