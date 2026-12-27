@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#241b3d">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="魔法學院試煉島">
@@ -37,6 +38,7 @@
 @media(max-width:420px){.world-stage{height:330px}.island{padding:7px 8px!important}.island strong{font-size:10px}}
 
 </style>
+<link rel="icon" type="image/png" href="./icon-192.png">
 </head>
 <body><main class="app">
 <header class="hero"><div class="eyebrow">ARCANE ACADEMY · FINAL EXAM TRIALS</div><h1>✦ 魔法學院・期末試煉島</h1><p>歡迎來到魔法學院！探索五大學院領域，完成知識試煉，點亮你的學習地圖。</p><span class="level" id="level">🪄 一年級・見習巫師</span></header>
@@ -57,28 +59,23 @@
 <div class="footer">願知識與勇氣成為你的魔法。完成所有試煉，迎接期末考！ ✦</div>
 </main><div class="toast" id="toast"></div>
 <script>
-const schedule = [{"date":"12/27（日）","items":[["08:30–09:20","國語","L11：課文朗讀與解析、生字部首筆劃、詞語、形音義、重點複習及課內複習卷"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","數學","U9：觀念理解與例題練習"],["10:25–10:40","休息","補充魔力"],["10:40–11:10","英文","L3：單字與課文"],["11:10–12:00","國語","複習券第1回（獨立完成）"],["12:00–13:00","休息","午餐與休息"],["13:00–14:00","午睡","固定午休"],["14:00–14:10","休息","起床、準備"],["14:10–15:00","社會","U5-1：課文與重點整理"],["15:00–15:15","休息","補充魔力"],["15:15–16:00","自然","U4-1：課文與重點整理"],["16:00–18:00","休息","週日固定休息"],["19:30–20:00","國語","L10複習：語詞與課文重點"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","數學","U9錯題與觀念回顧"]]},{"date":"1/1（五）","items":[["08:30–09:20","國語","L12：課文朗讀與解析、生字部首筆劃、詞語、形音義、重點複習及課內複習卷"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","數學","U10：觀念理解與例題練習"],["10:25–10:40","休息","補充魔力"],["10:40–11:10","英文","L4：單字與課文"],["11:10–12:00","數學","複習券第1回（獨立完成）"],["12:00–13:00","休息","午餐與休息"],["13:00–14:00","午睡","固定午休"],["14:00–14:10","休息","起床、準備"],["14:10–15:00","社會","U5-2：課文與重點整理"],["15:00–15:15","休息","補充魔力"],["15:15–16:05","自然","U4-2：課文與重點整理"],["16:05–19:30","休息","晚餐與自由活動"],["19:30–20:00","國語","L11複習：課文與語詞重點"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","數學","U10錯題與觀念回顧"]]},{"date":"1/2（六）","items":[["08:30–09:20","國語","L7：課文朗讀與解析、生字部首筆劃、詞語、形音義、重點複習及課內複習卷"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","數學","U6：觀念理解與例題練習"],["10:25–11:00","休息","準備桌球"],["11:00–12:30","桌球","固定課程"],["12:30–13:30","休息","午餐與休息"],["13:30–14:30","午睡","固定午休"],["14:30–14:45","休息","起床、準備"],["14:45–15:15","英文","L3～L4單字"],["15:15–15:30","休息","補充魔力"],["15:30–16:20","社會","U5-3：課文與重點整理"],["16:20–16:35","休息","補充魔力"],["16:35–17:25","自然","U4-3：課文與重點整理"],["17:25–19:30","休息","晚餐與自由活動"],["19:30–20:00","錯題回顧","當日國語、數學錯題與觀念釐清"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","錯題回顧","當日社會、自然、英文疑問與觀念回顧"]]},{"date":"1/3（日）","items":[["08:30–09:20","國語","L8：課文朗讀與解析、生字部首筆劃、詞語、形音義、重點複習及課內複習卷"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","數學","U7：觀念理解與例題練習"],["10:25–10:40","休息","補充魔力"],["10:40–11:10","英文","L3～L4句型"],["11:10–12:00","國語","複習券第2回（獨立完成）"],["12:00–13:00","休息","午餐與休息"],["13:00–14:00","午睡","固定午休"],["14:00–14:10","休息","起床、準備"],["14:10–15:00","社會","U4-1：課文與重點整理"],["15:00–15:15","休息","補充魔力"],["15:15–16:00","自然","U3-1：課文與重點整理"],["16:00–18:00","休息","週日固定休息"],["19:30–20:00","錯題回顧","當日國語、數學錯題與觀念釐清"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","錯題回顧","當日社會、自然、英文疑問與觀念回顧"]]},{"date":"1/9（六）","items":[["08:30–09:20","國語","L9：課文朗讀與解析、生字部首筆劃、詞語、形音義、重點複習及課內複習卷"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","數學","U8：觀念理解與例題練習"],["10:25–10:55","英文","L3～L4單字、句型複習"],["10:55–11:00","休息","整理、準備桌球"],["11:00–12:30","桌球","固定課程"],["12:30–13:30","休息","午餐與休息"],["13:30–14:30","午睡","固定午休"],["14:30–14:45","休息","起床、準備"],["14:45–15:35","社會","U4-2：課文與重點整理"],["15:35–15:50","休息","補充魔力"],["15:50–16:40","社會","複習券第1回（獨立完成）"],["16:40–16:55","休息","補充魔力"],["16:55–17:45","自然","U3-2：課文與重點整理"],["17:45–18:00","休息","補充魔力"],["18:00–18:50","自然","複習券第1回（獨立完成）"],["18:50–19:30","休息","晚餐與休息"],["19:30–20:00","錯題回顧","當日國語、數學錯題與觀念釐清"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","錯題回顧","當日社會、自然、英文疑問與觀念回顧"]]},{"date":"1/10（日）","items":[["08:30–09:20","社會","U4-3：課文與重點整理"],["09:20–09:35","休息","補充魔力"],["09:35–10:25","社會","複習券第2回（獨立完成）"],["10:25–10:40","休息","補充魔力"],["10:40–11:30","自然","複習券第2回（獨立完成）"],["11:30–11:45","休息","補充魔力"],["11:45–12:35","數學","複習券第2回（獨立完成）"],["12:35–13:00","休息","午餐"],["13:00–14:00","午睡","固定午休"],["14:00–14:10","休息","起床、準備"],["14:10–14:40","英文","L3～L4總複習"],["14:40–16:00","休息","自由活動"],["16:00–18:00","休息","週日固定休息"],["19:30–20:00","錯題回顧","當日社會、自然錯題與觀念釐清"],["20:00–20:15","休息","補充魔力"],["20:15–20:45","錯題回顧","數學複習券錯題與觀念回顧"]]}];
-const KEY='primary-school-final-quest-v2';
-const LEGACY_KEY='primary-school-final-quest-v1';
+const schedule = [{"date": "12/27（日）", "items": [["08:30–09:20", "國語", "L11 課文、語詞（配合學校進度）"], ["09:30–10:20", "數學", "U9 觀念理解、例題"], ["10:30–11:20", "社會", "U4-1 課文及重點整理"], ["14:30–16:30", "休息", "自由活動、親子時間"], ["19:00–19:45", "英文", "L3 單字及發音"], ["19:55–20:40", "自然", "U3-1 課文及重點"], ["20:50–21:30", "國語", "L10 語詞、注音複習（銜接 L11）"]]}, {"date": "1/1（五）", "items": [["08:30–09:20", "國語", "L12 課文及語詞（配合學校進度）"], ["09:30–10:20", "數學", "U10 觀念理解、例題"], ["10:30–11:20", "數學", "U9 習題練習及訂正"], ["14:30–15:20", "社會", "U4-2 課文及重點整理"], ["15:30–16:20", "自然", "U3-2 課文及重點"], ["19:00–19:45", "國語", "L11 語詞、注音及造句複習"], ["19:55–20:40", "英文", "L3 課文、句型練習"], ["20:50–21:30", "社會", "U4-1、U4-2 重點問答"]]}, {"date": "1/2（六）", "items": [["07:30–08:20", "自然", "U4-1 課文及重點"], ["08:30–09:20", "自然", "U4-2 課文及重點"], ["09:30–10:20", "數學", "U10 習題練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U4-3 課文及重點"], ["15:30–16:20", "英文", "L4 單字及發音"], ["19:00–19:45", "國語", "L12 語詞、注音及造句"], ["19:55–20:40", "數學", "U9、U10 易錯題整理"], ["20:50–21:30", "自然", "U3-1、U3-2 重點口頭測驗"]]}, {"date": "1/3（日）", "items": [["08:30–09:20", "國語", "L7、L8 課文及語詞"], ["09:30–10:20", "國語", "L9 課文及語詞"], ["10:30–11:20", "社會", "U5-1 課文及重點"], ["14:30–16:30", "休息", "自由活動、戶外活動"], ["19:00–19:45", "英文", "L4 課文及句型"], ["19:55–20:40", "自然", "U4-3 課文及重點"], ["20:50–21:30", "國語", "L7～L9 語詞小測驗"]]}, {"date": "1/9（六）", "items": [["07:30–08:20", "數學", "U6 觀念及基本題"], ["08:30–09:20", "數學", "U7、U8 觀念及易錯題"], ["09:30–10:20", "數學", "U6～U10 綜合練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U5-2 課文及重點"], ["15:30–16:20", "社會", "U5-3 課文及重點"], ["19:00–19:45", "國語", "L10 課文、語詞及造句"], ["19:55–20:40", "國語", "L11、L12 課文及重點複習"], ["20:50–21:30", "英文", "L3、L4 單字及句型總整理"]]}, {"date": "1/10（日）", "items": [["08:30–09:20", "國語", "L7～L12 語詞、注音、成語"], ["09:30–10:20", "國語", "閱讀理解、造句、綜合測驗"], ["10:30–11:20", "英文", "L3～L4 單字、句型小考"], ["14:30–16:30", "休息", "自由活動、放鬆"], ["19:00–19:45", "數學", "U9、U10 綜合測驗及訂正"], ["19:55–20:40", "社會", "U4、U5 全範圍重點測驗"], ["20:50–21:30", "自然", "U3、U4 全範圍重點測驗"]]}];
+const KEY='primary-school-final-quest-v1';
 const houses=[{name:'咒語圖書館',subject:'國語',crest:'📚'},{name:'符文高塔',subject:'數學',crest:'🔮'},{name:'時光迴廊',subject:'社會',crest:'🏛️'},{name:'自然奇術學院',subject:'自然',crest:'🌿'},{name:'國際魔法交流所',subject:'英文',crest:'🦉'}];
 let selectedSubject='全部';
-let state={done:[],selected:0,legacyStars:0};
-try{
-  const saved=localStorage.getItem(KEY);
-  if(saved) state={...state,...JSON.parse(saved)};
-  else { const old=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null'); if(old){state.selected=old.selected||0;state.legacyStars=Array.isArray(old.done)?old.done.length:0;localStorage.setItem(KEY,JSON.stringify(state));} }
-}catch(e){}
+let state={done:[],selected:0};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const $=id=>document.getElementById(id);
 const studyItems=()=>schedule.flatMap((d,di)=>d.items.map((it,ii)=>({it,di,ii})).filter(x=>!['休息','午睡','桌球'].includes(x.it[1])));
 function save(){localStorage.setItem(KEY,JSON.stringify(state));renderProgress()}
 function id(di,ii){return `${di}-${ii}`}
-function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${state.legacyStars+done} 枚永久魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';renderIslands()}
-function renderIslands(){const all=studyItems();$('islandMap').innerHTML=houses.map(h=>{const tasks=all.filter(x=>x.it[1]===h.subject);const done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;const pct=tasks.length?Math.round(done/tasks.length*100):0;return `<button class="island ${selectedSubject===h.subject?'active':''}" data-subject="${h.subject}"><span class="crest">${h.crest}</span><strong>${h.name}</strong><small>${h.subject} · ${done}/${tasks.length} 試煉</small><div class="mini-bar"><i style="width:${pct}%"></i></div></button>`}).join('');document.querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{selectedSubject=b.dataset.subject;renderIslands();renderTasks();$('allSubjects').classList.remove('active');$('mapHint').textContent=`目前探索：${houses.find(h=>h.subject===selectedSubject).name}。點「顯示全部學科」可回到完整任務。`}));$('allSubjects').onclick=()=>{selectedSubject='全部';renderIslands();renderTasks();$('allSubjects').classList.add('active');$('mapHint').textContent='已顯示全部學科任務。';window.dispatchEvent(new CustomEvent('selectSubject',{detail:'全部'}));};$('allSubjects').classList.toggle('active',selectedSubject==='全部')}
+function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';renderIslands()}
+function renderIslands(){const all=studyItems();$('islandMap').innerHTML=houses.map(h=>{const tasks=all.filter(x=>x.it[1]===h.subject);const done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;const pct=tasks.length?Math.round(done/tasks.length*100):0;return `<button class="island ${selectedSubject===h.subject?'active':''}" data-subject="${h.subject}"><span class="crest">${h.crest}</span><strong>${h.name}</strong><small>${h.subject} · ${done}/${tasks.length} 試煉</small><div class="mini-bar"><i style="width:${pct}%"></i></div></button>`}).join('');document.querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{selectedSubject=b.dataset.subject;renderIslands();renderTasks();$('allSubjects').classList.remove('active');$('mapHint').textContent=`目前探索：${houses.find(h=>h.subject===selectedSubject).name}。點「顯示全部學科」可回到完整任務。`}));$('allSubjects').onclick=()=>{selectedSubject='全部';renderIslands();renderTasks();$('allSubjects').classList.add('active');$('mapHint').textContent='已顯示全部學科任務。'};$('allSubjects').classList.toggle('active',selectedSubject==='全部')}
 function renderDays(){$('days').innerHTML=schedule.map((d,i)=>`<button class="daybtn ${state.selected===i?'active':''}" data-day="${i}">第 ${i+1} 關<small>${d.date}</small></button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{state.selected=+b.dataset.day;save();render()}))}
 function renderTasks(){const d=schedule[state.selected];$('dayTitle').textContent=`✦ ${d.date}｜第 ${state.selected+1} 日試煉`;$('tasks').innerHTML=d.items.map((it,ii)=>{const fixed=['休息','午睡','桌球'].includes(it[1]),done=state.done.includes(id(state.selected,ii));if(!fixed&&selectedSubject!=='全部'&&it[1]!==selectedSubject)return '';return `<div class="task ${fixed?'fixed':''} ${done?'done':''}" ${fixed?'':'role="button" tabindex="0"'} data-task="${ii}"><div class="time">${it[0]}</div><div class="taskbody"><div class="subject">${it[1]} ${fixed?(it[1]==='桌球'?'🏓':it[1]==='午睡'?'😴':'🌙'):''}</div><div class="desc">${it[2]}</div></div>${fixed?'<span>✧</span>':`<div class="check">${done?'✓':''}</div>`}</div>`}).join('');document.querySelectorAll('[data-task]').forEach(el=>{const toggle=()=>{const k=id(state.selected,+el.dataset.task);state.done=state.done.includes(k)?state.done.filter(x=>x!==k):[...state.done,k];save();renderTasks();if(state.done.includes(k))toast('試煉完成！獲得 1 枚魔法印記 ✦')};el.addEventListener('click',toggle);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}})});const n=d.items.filter((it,ii)=>!['休息','午睡','桌球'].includes(it[1])&&state.done.includes(id(state.selected,ii))).length;const total=d.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length;$('daySummary').textContent=`本日已完成 ${n}/${total} 項試煉 · ${Math.round(n/total*100)}%`+(selectedSubject==='全部'?'':` · 正在查看：${selectedSubject}`)}
 function render(){renderDays();renderTasks();renderProgress()}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
-$('reset').addEventListener('click',()=>{if(confirm('確定要清除所有打卡紀錄嗎？此動作無法復原。')){state.done=[];state.legacyStars=0;save();render();toast('試煉紀錄已重設')}})
+$('reset').addEventListener('click',()=>{if(confirm('確定要清除所有打卡紀錄嗎？此動作無法復原。')){state.done=[];save();render();toast('試煉紀錄已重設')}})
 $('installHelp').addEventListener('click',()=>alert('iPhone 安裝方式：先將這個網站部署到 HTTPS 網址，再用 Safari 開啟，點「分享」→「加入主畫面」→「加入」。'))
 render();
 
@@ -116,11 +113,9 @@ if (canvas && stage) {
     const camera = new THREE.PerspectiveCamera(38, stage.clientWidth/stage.clientHeight, 0.1, 100);
     let radius = 18, theta = 0.25, phi = 1.02;
     const target = new THREE.Vector3(0, 0.6, 0);
-    const homeTarget = new THREE.Vector3(0, 0.6, 0);
-    let desiredTarget = homeTarget.clone(), desiredRadius = 18;
     function updateCamera(){
       phi = Math.max(0.55, Math.min(1.35, phi));
-      radius = Math.max(7.5, Math.min(25, radius));
+      radius = Math.max(12, Math.min(25, radius));
       camera.position.set(
         target.x + radius*Math.sin(phi)*Math.sin(theta),
         target.y + radius*Math.cos(phi),
@@ -274,9 +269,6 @@ if (canvas && stage) {
     function animate(){
       requestAnimationFrame(animate);
       const t=clock.getElapsedTime();
-      target.lerp(desiredTarget, 0.075);
-      radius += (desiredRadius-radius)*0.075;
-      updateCamera();
       islandGroups.forEach((g,i)=>{
         g.position.y=Math.sin(t*1.15+i)*.09;
         g.rotation.y=Math.sin(t*.22+i)*.035;
@@ -299,9 +291,6 @@ if (canvas && stage) {
     loading.classList.add('hidden');
     setTimeout(()=>loading.remove(),500);
     window.addEventListener('selectSubject',e=>{
-      const chosen=islandGroups.find(g=>g.userData.subject===e.detail);
-      if(chosen){desiredTarget.set(chosen.position.x,0.8,chosen.position.z);desiredRadius=9.2;}
-      else {desiredTarget.copy(homeTarget);desiredRadius=18;}
       islandGroups.forEach(g=>{g.userData.glow.intensity=g.userData.subject===e.detail?2:.35});
     });
   } catch(err) {
