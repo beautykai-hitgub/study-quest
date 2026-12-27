@@ -248,6 +248,7 @@ updateGrowthBuildings();
 
 const dateInput=document.querySelector('#studyDate');
 const tasksBox=document.querySelector('#tasks');
+let selectedSubject=-1;
 const panel=document.querySelector('#panel');
 
 dateInput.value='2026-12-27';
@@ -269,6 +270,9 @@ function renderTasks(){
 
  const rows=[];
  groups.forEach((group,i)=>{
+  if(selectedSubject!==-1 &&
+     group[0]!==subjects[selectedSubject].name)return;
+
   group.slice(1).forEach((task,j)=>{
    const id=`${date}-${i}-${j}`;
    rows.push({id,label:`${group[0]}｜${task}`});
@@ -321,6 +325,8 @@ let down=null,dragging=false;
 
 function focusIsland(index){
  selected=index;
+ selectedSubject=index;
+ renderTasks();
  panel.classList.remove('hidden');
  document.querySelector('#panelTitle').textContent=
   subjects[index].name+'｜今日試煉';
@@ -333,6 +339,7 @@ function focusIsland(index){
 document.querySelector('#close').onclick=()=>{
  panel.classList.add('hidden');
  selected=-1;
+ selectedSubject=-1;
  lookGoal.set(0,0,0);
  cameraGoal.set(0,13,24);
  cameraRadius=24;
