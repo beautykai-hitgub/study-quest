@@ -408,13 +408,15 @@ if (canvas && stage) {
     const peopleColors=[0xe8b46b,0x8db7d9,0xd99bb7,0x9bc78b,0xc5a5e8];
     const villagerGreetings=['你好呀！今天也要努力完成魔法試煉喔！','歡迎來到魔法學院！四處走走會有新發現。','聽說完成學習任務，島嶼就會慢慢變得更熱鬧！','車站的列車快要出發了，一起去探索吧！','願知識的星光陪伴你今天的冒險！'];
     function makeVillager(parent,x,z,index){
-      const v=new THREE.Group();v.position.set(x,.62,z);
+      const v=new THREE.Group();v.position.set(x,.62,z);v.scale.setScalar(1.32);
       const robe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.19,.42,7),new THREE.MeshStandardMaterial({color:peopleColors[index%peopleColors.length]}));robe.position.y=.22;v.add(robe);
       const head=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:0xf1c9a2}));head.position.y=.52;v.add(head);
       const hat=new THREE.Mesh(new THREE.ConeGeometry(.16,.25,7),new THREE.MeshStandardMaterial({color:0x55406f}));hat.position.y=.72;v.add(hat);
+      const hitArea=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hitArea.position.y=.43;v.add(hitArea);
+      const marker=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshStandardMaterial({color:0xffdf75,emissive:0xffb52e,emissiveIntensity:1.8}));marker.position.y=1.12;v.add(marker);
       const arms=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.19,3,6),new THREE.MeshStandardMaterial({color:peopleColors[index%peopleColors.length]}));arm.position.set(side*.17,.34,0);arm.rotation.z=side*.48;v.add(arm);arms.push(arm);}
       v.userData.npc=true;v.userData.greeting=villagerGreetings[index%villagerGreetings.length];clickable.push(v);
-      parent.add(v);villagePeople.push({mesh:v,baseX:x,baseZ:z,phase:index*1.7,arms,originX:x,originZ:z});return v;
+      parent.add(v);villagePeople.push({mesh:v,baseX:x,baseZ:z,phase:index*1.7,arms,marker,originX:x,originZ:z});return v;
     }
     const growth=[];
     makeVillager(centralIsland,-2.0,.15,0);makeVillager(centralIsland,1.95,.15,1);
@@ -569,7 +571,7 @@ if (canvas && stage) {
       carriageGroups.forEach((carriage,i)=>{const u=(trainU-(i+1)*.018+1)%1;const p=railCurve.getPoint(u);const tangent=railCurve.getTangent(u);carriage.position.set(p.x,-.63,p.z);carriage.rotation.y=Math.atan2(tangent.x,tangent.z);});
       stations.forEach((station,i)=>{station.beacon.rotation.y=t*.7+station.phase;station.beacon.position.y=.55+Math.sin(t*1.7+station.phase)*.07;});
       smoke.forEach((p,i)=>{p.position.set(train.position.x+.28+i*.12,train.position.y+.85+i*.18,train.position.z);p.material.opacity=.45-i*.1;});
-      villagePeople.forEach((v,i)=>{const walk=t*.42+v.phase;v.mesh.position.x=v.originX+Math.sin(walk)*.22;v.mesh.position.z=v.originZ+Math.cos(walk*.83)*.2;v.mesh.position.y=.62+Math.abs(Math.sin(t*1.5+v.phase))*.035;v.mesh.rotation.y=Math.atan2(Math.cos(walk)*.22,-Math.sin(walk*.83)*.166);v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-.48:.48)+Math.sin(t*5+v.phase+j*Math.PI)*.24;});});
+      villagePeople.forEach((v,i)=>{const walk=t*.72+v.phase;const dx=Math.sin(walk)*.58,dz=Math.cos(walk*.83)*.48;v.mesh.position.x=v.originX+dx;v.mesh.position.z=v.originZ+dz;v.mesh.position.y=.62+Math.abs(Math.sin(t*2+v.phase))*.075;v.mesh.rotation.y=Math.atan2(Math.cos(walk)*.58,-Math.sin(walk*.83)*.40);v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-.48:.48)+Math.sin(t*6+v.phase+j*Math.PI)*.62;});v.marker.position.y=1.12+Math.sin(t*3+v.phase)*.09;v.marker.material.emissiveIntensity=1.2+Math.sin(t*4+v.phase)*.6;});
       castle.rotation.y=Math.sin(t*.25)*.025;
       fountainJet.scale.y=.88+Math.sin(t*2.4)*.16;fountainWater.material.emissive=new THREE.Color(0x16445a);fountainWater.material.emissiveIntensity=.15+Math.sin(t*2)*.12;
       renderer.render(scene,camera);
