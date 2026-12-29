@@ -139,13 +139,6 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;padding:0!impor
 .adventure-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.adventure-head h2{margin:0;font-size:21px}.adventure-head button{border:1px solid #9bbda7;border-radius:50%;width:36px;height:36px;background:#fff;color:#254638;font-size:20px}
 .adventure-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.adventure-pill{background:#fff;border:1px solid #c4ddca;border-radius:99px;padding:7px 11px;font-weight:800;font-size:13px}.adventure-section{margin-top:14px}.adventure-section h3{font-size:16px;margin:0 0 9px}.adventure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.adventure-card{background:#fff;border:1px solid #c9dfce;border-radius:14px;padding:12px}.adventure-card strong{display:block;font-size:14px}.adventure-card p{font-size:12px;line-height:1.55;margin:6px 0;color:#536d60}.adventure-card small{font-size:11px;color:#557365}.adventure-card button{border:0;border-radius:10px;padding:8px 10px;background:#2f7458;color:white;font-weight:800;margin-top:7px}.adventure-card button:disabled{background:#aabbb0;color:#fff}.adventure-progress{height:7px;border-radius:99px;background:#e5eee6;overflow:hidden;margin:8px 0}.adventure-progress i{display:block;height:100%;background:#58a77b;border-radius:99px}.adventure-note{font-size:11px;color:#5d7567;margin:10px 0 0}
 @media(max-width:700px){#openAdventure{right:8px;top:100px;padding:8px 10px;font-size:11px}#adventureBook{padding:14px}.adventure-grid{grid-template-columns:1fr}.adventure-head h2{font-size:18px}}
-
-/* Stage 10: seasonal festival HUD */
-.season-toggle{position:fixed;z-index:8;right:16px;top:16px;border:1px solid #f2d995;border-radius:24px;padding:11px 15px;background:linear-gradient(145deg,#fff4d5,#d9c18a);color:#493453;font-weight:900;box-shadow:0 4px 16px #10182b66;cursor:pointer}
-.season-panel{position:fixed;z-index:9;right:16px;top:66px;width:min(310px,calc(100vw - 32px));padding:15px;border:2px solid #e5ca8b;border-radius:18px;background:#fff8e9ed;color:#342a43;box-shadow:0 12px 34px #10182b88;backdrop-filter:blur(12px)}
-.season-panel[hidden]{display:none}.season-panel-head{display:flex;align-items:center;justify-content:space-between;font-size:16px}.season-panel-head button{border:0;background:transparent;font-size:24px;color:#554365}.season-panel p{font-size:12px;line-height:1.5;color:#70647c;margin:8px 0 10px}.season-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.season-options button{border:1px solid #c8b27d;border-radius:12px;padding:10px 6px;background:linear-gradient(#fffdf5,#eee2c6);color:#493753;font-weight:900}.season-options button.active{background:linear-gradient(#f8e8b7,#d8b66b);outline:2px solid #9e7c3c}.season-event{margin-top:10px;padding:9px;border-radius:10px;background:#eee7f4;color:#594477;font-size:12px;font-weight:800;line-height:1.5}
-@media(max-width:600px){.season-toggle{right:9px;top:9px;padding:9px 11px;font-size:12px}.season-panel{right:9px;top:55px;width:min(290px,calc(100vw - 18px));padding:12px}}
-
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png">
 </head>
@@ -161,7 +154,6 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;padding:0!impor
  <canvas id="threeMapCanvas" aria-label="可旋轉探索的五大魔法學院立體浮島地圖"></canvas>
  <div class="world-hint">拖曳環視魔法群島・滾輪縮放・點選浮島查看今日進度</div>
  <div class="world-loading" id="worldLoading">正在召喚立體試煉島…</div>
- <button id="seasonToggle" class="season-toggle" type="button">🌸 四季節慶</button><section id="seasonPanel" class="season-panel" aria-label="四季與節慶選擇" hidden><div class="season-panel-head"><strong>✨ 魔法季節祭典</strong><button id="seasonClose" type="button" aria-label="關閉">×</button></div><p id="seasonDescription">選擇季節，改變群島的天空與節慶氣氛。</p><div class="season-options"><button data-season="spring">🌸 春｜櫻花祭</button><button data-season="summer">⭐ 夏｜星河水祭</button><button data-season="autumn">🍁 秋｜豐收祭</button><button data-season="winter">❄️ 冬｜雪花祭</button></div><div class="season-event" id="seasonEvent">🎉 村民正在準備節慶！</div></section>
 </div>
 <div class="island-map" id="islandMap"></div><div class="map-tools"><p class="note" id="mapHint">選擇一座學院島，開始探索。</p><button class="filter-clear active" id="allSubjects">顯示全部學科</button></div></section><section class="panel"><div class="section-title">🕰️ 試煉日程｜選擇日期</div><div class="days" id="days"></div></section>
 <section class="panel"><div class="section-title" id="dayTitle">今日任務</div><div class="small" id="daySummary"></div><div id="tasks"></div></section>
@@ -177,7 +169,7 @@ let state={done:[],selected:0};
 try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const $=id=>document.getElementById(id);
 const studyItems=()=>schedule.flatMap((d,di)=>d.items.map((it,ii)=>({it,di,ii})).filter(x=>!['休息','午睡','桌球'].includes(x.it[1])));
-function save(){localStorage.setItem(KEY,JSON.stringify(state));renderProgress();renderAchievements();if($('adventureContent'))renderAdventure()}
+function save(){state.gems=Math.max(0,Number(state.gems)||0);localStorage.setItem(KEY,JSON.stringify(state));renderProgress();renderAchievements();if($('adventureContent'))renderAdventure()}
 function id(di,ii){return `${di}-${ii}`}
 function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';const bySubject={};houses.forEach(h=>{const a=studyItems().filter(x=>x.it[1]===h.subject);bySubject[h.subject]=a.filter(x=>state.done.includes(id(x.di,x.ii))).length});window.dispatchEvent(new CustomEvent('academyProgress',{detail:bySubject}));
 const subjectStatus={};houses.forEach(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject);const completed=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;subjectStatus[h.subject]={completed,total:tasks.length,complete:tasks.length>0&&completed>=tasks.length};});
@@ -202,12 +194,30 @@ function celebrateTask(){const layer=$('celebrationLayer'),symbols=['✦','✨',
 const guardianStories={
  '國語':['📚 語文守護者・墨羽','古老書頁記載著勇者的故事。每一次閱讀與書寫，都讓失落的文字重新發光。'],'數學':['🔮 數理守護者・洛格','符文高塔以邏輯為力量。解開一道道難題，就能點亮通往智慧之門的星軌。'],'社會':['🏛️ 時光守護者・瑟雅','時光迴廊收藏著人們的記憶。認識歷史與世界，便能讀懂文明留下的線索。'],'自然':['🌿 自然守護者・芽芽','森林的魔法藏在觀察與好奇之中。每一次探索，都讓生命之樹長出新葉。'],'英文':['🦉 語言守護者・奧利','遠方的魔法信使帶來不同語言。勇敢開口、持續練習，就能讓世界成為朋友。']};
 const decorShop=[{id:'flower',icon:'🌷',name:'星光花圃',cost:8,desc:'為學院小鎮添上一片繽紛花園。'},{id:'fountain',icon:'⛲',name:'月泉噴泉',cost:15,desc:'讓夜晚的廣場閃耀柔和水光。'},{id:'crystal',icon:'💎',name:'水晶路燈',cost:22,desc:'在回家的道路旁點亮魔法燈。'},{id:'dragon',icon:'🐉',name:'迷你龍夥伴',cost:35,desc:'邀請一位小小守護夥伴加入學院。'}];
-function adventureInit(){if(!Array.isArray(state.gems))state.gems=0;if(!Array.isArray(state.claimedCommissions))state.claimedCommissions=[];if(!Array.isArray(state.claimedGuardians))state.claimedGuardians=[];if(!Array.isArray(state.decorations))state.decorations=[]}
+function adventureInit(){
+ if(!Number.isFinite(Number(state.gems)))state.gems=0;else state.gems=Math.max(0,Number(state.gems));
+ if(!Array.isArray(state.claimedCommissions))state.claimedCommissions=[];
+ if(!Array.isArray(state.claimedCommissionTiers))state.claimedCommissionTiers=[];
+ if(!Array.isArray(state.claimedGuardians))state.claimedGuardians=[];
+ if(!Array.isArray(state.decorations))state.decorations=[];
+ // 舊版已領取過每日委託的日期，視為該日三個階段都已領取，避免更新後重複領獎。
+ state.claimedCommissions.forEach(di=>[1,2,3].forEach(t=>{const k=`${di}-${t}`;if(!state.claimedCommissionTiers.includes(k))state.claimedCommissionTiers.push(k)}));
+}
 function completedOnDay(di){return schedule[di].items.filter((it,ii)=>!['休息','午睡','桌球'].includes(it[1])&&state.done.includes(id(di,ii))).length}
-function renderAdventure(){adventureInit();const di=Math.max(0,Math.min(schedule.length-1,Number(state.selected)||0));const day=schedule[di],count=completedOnDay(di),target=Math.min(3,day.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length),claimed=state.claimedCommissions.includes(di),commissionDone=count>=target;const guardians=houses.map(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject),done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;return {...h,done,total:tasks.length,unlocked:done>0}});const shop=decorShop.map(item=>{const owned=state.decorations.includes(item.id),afford=state.gems>=item.cost;return `<article class="adventure-card"><strong>${item.icon} ${item.name}</strong><p>${item.desc}</p><small>${owned?'已收藏':`需要 ✦ ${item.cost} 魔法寶石`}</small><br><button data-buy-decor="${item.id}" ${owned||!afford?'disabled':''}>${owned?'已收藏': '兌換裝飾'}</button></article>`}).join('');$('adventureContent').innerHTML=`<div class="adventure-meta"><span class="adventure-pill">💎 魔法寶石：${state.gems}</span><span class="adventure-pill">🏡 已收藏裝飾：${state.decorations.length}/${decorShop.length}</span></div><section class="adventure-section"><h3>📜 每日委託｜${day.date}</h3><article class="adventure-card"><strong>完成今日 ${target} 項學習試煉</strong><p>完成目前選擇日期的學習任務，領取一次性委託獎勵。</p><div class="adventure-progress"><i style="width:${Math.min(100,count/target*100)}%"></i></div><small>進度 ${Math.min(count,target)}/${target}　・　獎勵 💎 5</small><br><button id="claimCommission" ${!commissionDone||claimed?'disabled':''}>${claimed?'今日獎勵已領取':commissionDone?'領取 5 顆寶石':'繼續完成任務'}</button></article></section><section class="adventure-section"><h3>🛡️ 五科島嶼守護者</h3><div class="adventure-grid">${guardians.map(h=>{const story=guardianStories[h.subject];const claimed=state.claimedGuardians.includes(h.subject);return `<article class="adventure-card"><strong>${h.crest} ${h.subject}守護者</strong><p>${h.unlocked?story[0]+'：'+story[1]:'完成這座島的第一項學習任務，就能喚醒守護者。'}</p><div class="adventure-progress"><i style="width:${h.total?Math.round(h.done/h.total*100):0}%"></i></div><small>島嶼進度 ${h.done}/${h.total}</small><br><button data-guardian="${h.subject}" ${!h.unlocked||claimed?'disabled':''}>${claimed?'故事獎勵已領取':h.unlocked?'領取守護祝福（3寶石）':'尚未喚醒'}</button></article>`}).join('')}</div></section><section class="adventure-section"><h3>🏡 學院裝飾商店</h3><p class="adventure-note">用完成委託與守護者祝福獲得的寶石，收藏專屬小鎮裝飾。收藏紀錄會保存在原本的學習資料中。</p><div class="adventure-grid">${shop}</div></section><p class="adventure-note">小提醒：委託與守護者獎勵每項只能領取一次；取消打卡不會重複發放寶石。</p>`;
-$('claimCommission').addEventListener('click',()=>{if(!state.claimedCommissions.includes(di)&&completedOnDay(di)>=target){state.claimedCommissions.push(di);state.gems+=5;save();renderAdventure();toast('每日委託完成！獲得 5 顆魔法寶石 💎');celebrateTask()}});
-document.querySelectorAll('[data-guardian]').forEach(btn=>btn.addEventListener('click',()=>{const subject=btn.dataset.guardian;if(state.claimedGuardians.includes(subject))return;const tasks=studyItems().filter(x=>x.it[1]===subject);if(!tasks.some(x=>state.done.includes(id(x.di,x.ii))))return;state.claimedGuardians.push(subject);state.gems+=3;save();renderAdventure();toast(`${subject}守護者送上祝福！獲得 3 顆寶石 💎`);celebrateTask()}));
-document.querySelectorAll('[data-buy-decor]').forEach(btn=>btn.addEventListener('click',()=>{const item=decorShop.find(x=>x.id===btn.dataset.buyDecor);if(!item||state.decorations.includes(item.id)||state.gems<item.cost)return;state.gems-=item.cost;state.decorations.push(item.id);save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(`已收藏${item.name}！已放置到學院小鎮！🏡`);celebrateTask()}));}
+function renderAdventure(){
+ adventureInit();
+ const di=Math.max(0,Math.min(schedule.length-1,Number(state.selected)||0));
+ const day=schedule[di],count=completedOnDay(di);
+ const dailyTotal=day.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length;
+ const tiers=[{n:1,reward:2,label:'完成 1 項任務'},{n:2,reward:3,label:'完成 2 項任務'},{n:3,reward:5,label:'完成 3 項任務'}].filter(t=>t.n<=dailyTotal);
+ const guardians=houses.map(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject),done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;return {...h,done,total:tasks.length,unlocked:done>0}});
+ const shop=decorShop.map(item=>{const owned=state.decorations.includes(item.id),afford=state.gems>=item.cost;return `<article class="adventure-card"><strong>${item.icon} ${item.name}</strong><p>${item.desc}</p><small>${owned?'已收藏':`需要 ✦ ${item.cost} 魔法寶石`}</small><br><button data-buy-decor="${item.id}" ${owned||!afford?'disabled':''}>${owned?'已收藏':'兌換裝飾'}</button></article>`}).join('');
+ const tierHtml=tiers.map(t=>{const key=`${di}-${t.n}`,claimed=state.claimedCommissionTiers.includes(key),ready=count>=t.n;return `<article class="adventure-card"><strong>階段 ${t.n}：${t.label}</strong><p>本日進度達標即可領取，不必等待其他日期。</p><div class="adventure-progress"><i style="width:${Math.min(100,count/t.n*100)}%"></i></div><small>進度 ${Math.min(count,t.n)}/${t.n}　・　獎勵 💎 ${t.reward}</small><br><button data-claim-tier="${t.n}" ${!ready||claimed?'disabled':''}>${claimed?'已領取':ready?`領取 ${t.reward} 顆寶石`:'完成更多任務即可領取'}</button></article>`}).join('');
+ $('adventureContent').innerHTML=`<div class="adventure-meta"><span class="adventure-pill">💎 魔法寶石：<b id="gemBalance">${state.gems}</b></span><span class="adventure-pill">🏡 已收藏裝飾：${state.decorations.length}/${decorShop.length}</span></div><section class="adventure-section"><h3>📜 每日委託｜${day.date}</h3><p class="adventure-note">依照當天完成的任務逐段領取寶石；每一天各自計算，不需要等六天全部完成。</p><div class="adventure-grid">${tierHtml}</div></section><section class="adventure-section"><h3>🛡️ 五科島嶼守護者</h3><div class="adventure-grid">${guardians.map(h=>{const story=guardianStories[h.subject],claimed=state.claimedGuardians.includes(h.subject);return `<article class="adventure-card"><strong>${h.crest} ${h.subject}守護者</strong><p>${h.unlocked?story[0]+'：'+story[1]:'完成這座島的第一項學習任務，就能喚醒守護者。'}</p><div class="adventure-progress"><i style="width:${h.total?Math.round(h.done/h.total*100):0}%"></i></div><small>島嶼進度 ${h.done}/${h.total}</small><br><button data-guardian="${h.subject}" ${!h.unlocked||claimed?'disabled':''}>${claimed?'故事獎勵已領取':h.unlocked?'領取守護祝福（3寶石）':'尚未喚醒'}</button></article>`}).join('')}</div></section><section class="adventure-section"><h3>🏡 學院裝飾商店</h3><p class="adventure-note">用完成每日委託與守護者祝福獲得的寶石，收藏專屬小鎮裝飾。</p><div class="adventure-grid">${shop}</div></section><p class="adventure-note">每日委託每個階段每一天只能領取一次；守護者故事獎勵每科只能領取一次。重設所有紀錄會一併重設這些獎勵資料。</p>`;
+ document.querySelectorAll('[data-claim-tier]').forEach(btn=>btn.addEventListener('click',()=>{const tier=Number(btn.dataset.claimTier),key=`${di}-${tier}`,reward={1:2,2:3,3:5}[tier];if(!reward||state.claimedCommissionTiers.includes(key)||completedOnDay(di)<tier)return;state.claimedCommissionTiers.push(key);state.gems=(Number(state.gems)||0)+reward;save();renderAdventure();toast(`每日委託完成！獲得 ${reward} 顆魔法寶石 💎`);celebrateTask()}));
+ document.querySelectorAll('[data-guardian]').forEach(btn=>btn.addEventListener('click',()=>{const subject=btn.dataset.guardian;if(state.claimedGuardians.includes(subject))return;const tasks=studyItems().filter(x=>x.it[1]===subject);if(!tasks.some(x=>state.done.includes(id(x.di,x.ii))))return;state.claimedGuardians.push(subject);state.gems=(Number(state.gems)||0)+3;save();renderAdventure();toast(`${subject}守護者送上祝福！獲得 3 顆寶石 💎`);celebrateTask()}));
+ document.querySelectorAll('[data-buy-decor]').forEach(btn=>btn.addEventListener('click',()=>{const item=decorShop.find(x=>x.id===btn.dataset.buyDecor);if(!item||state.decorations.includes(item.id)||Number(state.gems)<item.cost)return;state.gems=Number(state.gems)-item.cost;state.decorations.push(item.id);save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(`已收藏${item.name}！已放置到學院小鎮！🏡`);celebrateTask()}));
+}
 function openAdventure(){adventureInit();renderAdventure();$('adventureBackdrop').classList.add('show')}
 $('openAdventure').addEventListener('click',openAdventure);$('closeAdventure').addEventListener('click',()=>$('adventureBackdrop').classList.remove('show'));$('adventureBackdrop').addEventListener('click',e=>{if(e.target===$('adventureBackdrop'))$('adventureBackdrop').classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('adventureBackdrop').classList.remove('show')});
 
@@ -215,7 +225,7 @@ function render(){renderDays();renderTasks();renderProgress();renderAchievements
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
 let npcDialogueTimer;
 function showNpcDialogue(message,kind='chat'){const el=$('npcDialogue');el.innerHTML=`<span class="speaker">${kind==='task'?'✦ 任務提醒 ✦':'✦ 魔法學院居民 ✦'}</span>${message}`;el.classList.add('show');clearTimeout(npcDialogueTimer);npcDialogueTimer=setTimeout(()=>el.classList.remove('show'),4200)}
-$('reset').addEventListener('click',()=>{if(confirm('確定要清除所有打卡紀錄嗎？此動作無法復原。')){state.done=[];save();render();toast('試煉紀錄已重設')}})
+$('reset').addEventListener('click',()=>{if(confirm('確定要清除所有紀錄嗎？打卡、魔法寶石、故事獎勵與裝飾收藏都會歸零，此動作無法復原。')){state.done=[];state.gems=0;state.claimedCommissions=[];state.claimedCommissionTiers=[];state.claimedGuardians=[];state.decorations=[];save();window.dispatchEvent(new Event('academyDecorationsChanged'));render();if($('adventureBackdrop').classList.contains('show'))renderAdventure();toast('學院紀錄與冒險獎勵已全部重設')}})
 $('installHelp').addEventListener('click',()=>alert('iPhone 安裝方式：先將這個網站部署到 HTTPS 網址，再用 Safari 開啟，點「分享」→「加入主畫面」→「加入」。'))
 adventureInit();
 render();
@@ -268,25 +278,6 @@ if (canvas && stage) {
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x6e9eae, 19, 38);
-    // Four seasonal palettes and lightweight floating festival particles.
-    const seasonPresets={
-      spring:{name:'春之櫻花祭',desc:'柔和春光灑落群島，櫻花花瓣在城堡周圍飄舞。',event:'🌸 櫻花祭：村民在城堡廣場賞花，粉色花瓣隨風飄落。',sky:0x9bcbd0,fog:0x9bcbd0,sun:0xffe4c7,particle:0xffa9c8,kind:'petal'},
-      summer:{name:'夏日星河水祭',desc:'夏日天空更加明亮，星光與水藍色魔法粒子閃耀。',event:'⭐ 星河水祭：星光在夜色般的藍色天空閃爍，水祭開始了！',sky:0x4c83a5,fog:0x5d91a8,sun:0xffe8a3,particle:0xfff0a6,kind:'star'},
-      autumn:{name:'秋日豐收祭',desc:'天空染上暖金色，金紅葉片飄過五座學科島。',event:'🍁 豐收祭：金色落葉飄舞，小鎮廣場擺滿豐收裝飾。',sky:0xc58d65,fog:0xc79a72,sun:0xffc47b,particle:0xd66e42,kind:'leaf'},
-      winter:{name:'冬日雪花祭',desc:'清冷冬日降臨，雪花緩緩落在魔法學院與小鎮。',event:'❄️ 雪花祭：雪花飄落，村民們聚在一起迎接冬日慶典。',sky:0x789bbd,fog:0x9bb9d0,sun:0xdcecff,particle:0xffffff,kind:'snow'}
-    };
-    let currentSeason=localStorage.getItem('academy-season-v1')||'spring';
-    const seasonParticles=new THREE.Group();scene.add(seasonParticles);
-    const seasonParticleGeo=new THREE.SphereGeometry(.045,6,6);
-    const seasonParticleMat=new THREE.MeshBasicMaterial({color:0xffa9c8,transparent:true,opacity:.82});
-    const seasonParticleItems=[];
-    for(let i=0;i<95;i++){const m=new THREE.Mesh(seasonParticleGeo,seasonParticleMat.clone());m.position.set((Math.random()-.5)*23,Math.random()*8-1,(Math.random()-.5)*23);m.userData.phase=Math.random()*Math.PI*2;m.userData.speed=.35+Math.random()*.8;seasonParticles.add(m);seasonParticleItems.push(m);}
-    function applySeason(key){const preset=seasonPresets[key]||seasonPresets.spring;currentSeason=key;localStorage.setItem('academy-season-v1',key);scene.background=new THREE.Color(preset.sky);scene.fog.color.setHex(preset.fog);sun.color.setHex(preset.sun);seasonParticleItems.forEach((m,i)=>{m.material.color.setHex(preset.particle);m.scale.setScalar(preset.kind==='snow'?.8: preset.kind==='star'?1.25:1);m.userData.kind=preset.kind;m.visible=true;});const desc=document.getElementById('seasonDescription'),event=document.getElementById('seasonEvent');if(desc)desc.textContent=preset.desc;if(event)event.textContent=preset.event;document.querySelectorAll('[data-season]').forEach(b=>b.classList.toggle('active',b.dataset.season===key));const toggle=document.getElementById('seasonToggle');if(toggle)toggle.textContent=({spring:'🌸 春之櫻花祭',summer:'⭐ 夏日星河祭',autumn:'🍁 秋日豐收祭',winter:'❄️ 冬日雪花祭'})[key];}
-    const seasonToggle=document.getElementById('seasonToggle'),seasonPanel=document.getElementById('seasonPanel');
-    seasonToggle?.addEventListener('click',()=>{seasonPanel.hidden=!seasonPanel.hidden;});
-    document.getElementById('seasonClose')?.addEventListener('click',()=>{seasonPanel.hidden=true;});
-    document.querySelectorAll('[data-season]').forEach(b=>b.addEventListener('click',()=>{applySeason(b.dataset.season); }));
-    applySeason(currentSeason);
     const camera = new THREE.PerspectiveCamera(38, stage.clientWidth/stage.clientHeight, 0.1, 100);
     let radius = 18, theta = 0.25, phi = 1.02;
     const target = new THREE.Vector3(0, 0.6, 0);
@@ -718,7 +709,6 @@ window.addEventListener('academyTaskStatus',e=>applySubjectTaskStatus(e.detail||
       castle.rotation.y=Math.sin(t*.25)*.025;
       fountainJet.scale.y=.88+Math.sin(t*2.4)*.16;fountainWater.material.emissive=new THREE.Color(0x16445a);fountainWater.material.emissiveIntensity=.15+Math.sin(t*2)*.12;
       decorationGroup.children.forEach((item,i)=>{if(item.userData.animateJet)item.userData.animateJet.scale.y=.82+Math.sin(t*2.8+i)*.18;if(item.userData.isDragon){item.position.y=.68+Math.sin(t*2.1)*.08;item.rotation.y=Math.sin(t*.8)*.16;}});
-      seasonParticleItems.forEach((m,i)=>{const kind=m.userData.kind;m.position.y-=.012*m.userData.speed;if(m.position.y<-.8){m.position.y=7.2;m.position.x=(Math.random()-.5)*23;m.position.z=(Math.random()-.5)*23;}m.position.x+=Math.sin(t*.7+m.userData.phase)*.006*(kind==='snow'?1.8:1);m.rotation.z+=kind==='petal'?.018:kind==='leaf'?.025:.004;if(kind==='star')m.material.opacity=.45+.45*Math.sin(t*3+m.userData.phase);});
       renderer.render(scene,camera);
     }
     function resize(){
