@@ -199,7 +199,7 @@ function completedOnDay(di){return schedule[di].items.filter((it,ii)=>!['休息'
 function renderAdventure(){adventureInit();const di=Math.max(0,Math.min(schedule.length-1,Number(state.selected)||0));const day=schedule[di],count=completedOnDay(di),target=Math.min(3,day.items.filter(it=>!['休息','午睡','桌球'].includes(it[1])).length),claimed=state.claimedCommissions.includes(di),commissionDone=count>=target;const guardians=houses.map(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject),done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;return {...h,done,total:tasks.length,unlocked:done>0}});const shop=decorShop.map(item=>{const owned=state.decorations.includes(item.id),afford=state.gems>=item.cost;return `<article class="adventure-card"><strong>${item.icon} ${item.name}</strong><p>${item.desc}</p><small>${owned?'已收藏':`需要 ✦ ${item.cost} 魔法寶石`}</small><br><button data-buy-decor="${item.id}" ${owned||!afford?'disabled':''}>${owned?'已收藏': '兌換裝飾'}</button></article>`}).join('');$('adventureContent').innerHTML=`<div class="adventure-meta"><span class="adventure-pill">💎 魔法寶石：${state.gems}</span><span class="adventure-pill">🏡 已收藏裝飾：${state.decorations.length}/${decorShop.length}</span></div><section class="adventure-section"><h3>📜 每日委託｜${day.date}</h3><article class="adventure-card"><strong>完成今日 ${target} 項學習試煉</strong><p>完成目前選擇日期的學習任務，領取一次性委託獎勵。</p><div class="adventure-progress"><i style="width:${Math.min(100,count/target*100)}%"></i></div><small>進度 ${Math.min(count,target)}/${target}　・　獎勵 💎 5</small><br><button id="claimCommission" ${!commissionDone||claimed?'disabled':''}>${claimed?'今日獎勵已領取':commissionDone?'領取 5 顆寶石':'繼續完成任務'}</button></article></section><section class="adventure-section"><h3>🛡️ 五科島嶼守護者</h3><div class="adventure-grid">${guardians.map(h=>{const story=guardianStories[h.subject];const claimed=state.claimedGuardians.includes(h.subject);return `<article class="adventure-card"><strong>${h.crest} ${h.subject}守護者</strong><p>${h.unlocked?story[0]+'：'+story[1]:'完成這座島的第一項學習任務，就能喚醒守護者。'}</p><div class="adventure-progress"><i style="width:${h.total?Math.round(h.done/h.total*100):0}%"></i></div><small>島嶼進度 ${h.done}/${h.total}</small><br><button data-guardian="${h.subject}" ${!h.unlocked||claimed?'disabled':''}>${claimed?'故事獎勵已領取':h.unlocked?'領取守護祝福（3寶石）':'尚未喚醒'}</button></article>`}).join('')}</div></section><section class="adventure-section"><h3>🏡 學院裝飾商店</h3><p class="adventure-note">用完成委託與守護者祝福獲得的寶石，收藏專屬小鎮裝飾。收藏紀錄會保存在原本的學習資料中。</p><div class="adventure-grid">${shop}</div></section><p class="adventure-note">小提醒：委託與守護者獎勵每項只能領取一次；取消打卡不會重複發放寶石。</p>`;
 $('claimCommission').addEventListener('click',()=>{if(!state.claimedCommissions.includes(di)&&completedOnDay(di)>=target){state.claimedCommissions.push(di);state.gems+=5;save();renderAdventure();toast('每日委託完成！獲得 5 顆魔法寶石 💎');celebrateTask()}});
 document.querySelectorAll('[data-guardian]').forEach(btn=>btn.addEventListener('click',()=>{const subject=btn.dataset.guardian;if(state.claimedGuardians.includes(subject))return;const tasks=studyItems().filter(x=>x.it[1]===subject);if(!tasks.some(x=>state.done.includes(id(x.di,x.ii))))return;state.claimedGuardians.push(subject);state.gems+=3;save();renderAdventure();toast(`${subject}守護者送上祝福！獲得 3 顆寶石 💎`);celebrateTask()}));
-document.querySelectorAll('[data-buy-decor]').forEach(btn=>btn.addEventListener('click',()=>{const item=decorShop.find(x=>x.id===btn.dataset.buyDecor);if(!item||state.decorations.includes(item.id)||state.gems<item.cost)return;state.gems-=item.cost;state.decorations.push(item.id);save();renderAdventure();toast(`已收藏${item.name}！🏡`);celebrateTask()}));}
+document.querySelectorAll('[data-buy-decor]').forEach(btn=>btn.addEventListener('click',()=>{const item=decorShop.find(x=>x.id===btn.dataset.buyDecor);if(!item||state.decorations.includes(item.id)||state.gems<item.cost)return;state.gems-=item.cost;state.decorations.push(item.id);save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(`已收藏${item.name}！已放置到學院小鎮！🏡`);celebrateTask()}));}
 function openAdventure(){adventureInit();renderAdventure();$('adventureBackdrop').classList.add('show')}
 $('openAdventure').addEventListener('click',openAdventure);$('closeAdventure').addEventListener('click',()=>$('adventureBackdrop').classList.remove('show'));$('adventureBackdrop').addEventListener('click',e=>{if(e.target===$('adventureBackdrop'))$('adventureBackdrop').classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('adventureBackdrop').classList.remove('show')});
 
@@ -441,6 +441,61 @@ if (canvas && stage) {
     const townWalk=new THREE.Mesh(new THREE.TorusGeometry(2.05,.055,5,48),new THREE.MeshStandardMaterial({color:0xd9c69d}));
     townWalk.rotation.x=Math.PI/2;townWalk.position.y=.53;town.add(townWalk);
 
+    // Stage 9: owned adventure-shop decorations are physically placed in the 3D academy town.
+    const decorationGroup=new THREE.Group();centralIsland.add(decorationGroup);
+    function buildOwnedDecorations(){
+      decorationGroup.clear();
+      const owned=Array.isArray(state.decorations)?state.decorations:[];
+      if(owned.includes('flower')){
+        const bedMat=new THREE.MeshStandardMaterial({color:0x9a7655});
+        const soilMat=new THREE.MeshStandardMaterial({color:0x594b3b});
+        const petalColors=[0xf3a5c5,0xffd36d,0xb7a5f3,0xf5f0dc];
+        [[-2.95,-.05],[2.95,-.05],[-1.9,2.8],[1.9,2.8]].forEach(([x,z],k)=>{
+          const bed=new THREE.Group();bed.position.set(x,.55,z);decorationGroup.add(bed);
+          const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.12,8),bedMat);base.scale.z=.72;bed.add(base);
+          const soil=new THREE.Mesh(new THREE.CylinderGeometry(.42,.44,.035,8),soilMat);soil.position.y=.07;soil.scale.z=.72;bed.add(soil);
+          for(let i=0;i<5;i++){
+            const a=i*Math.PI*2/5,fx=Math.cos(a)*(.19+(i%2)*.07),fz=Math.sin(a)*.14;
+            const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.28,5),new THREE.MeshStandardMaterial({color:0x4f9852}));stem.position.set(fx,.22,fz);bed.add(stem);
+            const bloom=new THREE.Mesh(new THREE.SphereGeometry(.105,7,6),new THREE.MeshStandardMaterial({color:petalColors[(i+k)%petalColors.length],roughness:.8}));bloom.position.set(fx,.39,fz);bloom.scale.y=.72;bed.add(bloom);
+          }
+        });
+      }
+      if(owned.includes('fountain')){
+        const moon=new THREE.Group();moon.position.set(-1.05,.56,-2.25);decorationGroup.add(moon);
+        const stone=new THREE.Mesh(new THREE.CylinderGeometry(.62,.72,.22,10),mats.white);moon.add(stone);
+        const water=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.07,12),new THREE.MeshStandardMaterial({color:0x7bd9ef,emissive:0x236d8b,emissiveIntensity:.45,metalness:.2,roughness:.25}));water.position.y=.14;moon.add(water);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,7,32),new THREE.MeshStandardMaterial({color:0xd9c8ff,emissive:0x8068c5,emissiveIntensity:.45}));ring.rotation.x=Math.PI/2;ring.position.y=.22;moon.add(ring);
+        const jet=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,7),new THREE.MeshStandardMaterial({color:0xa9efff,transparent:true,opacity:.8,emissive:0x438ca8,emissiveIntensity:.6}));jet.position.y=.43;moon.add(jet);
+        moon.userData.animateJet=jet;
+      }
+      if(owned.includes('crystal')){
+        [[-3.05,1.55],[3.05,1.55],[-2.95,-1.75],[2.95,-1.75]].forEach(([x,z])=>{
+          const lamp=new THREE.Group();lamp.position.set(x,.55,z);decorationGroup.add(lamp);
+          const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,.72,6),lampMat);post.position.y=.36;lamp.add(post);
+          const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.19),new THREE.MeshStandardMaterial({color:0x9cecff,emissive:0x4bbce8,emissiveIntensity:1.25,metalness:.35}));cap.position.y=.82;lamp.add(cap);
+          const glow=new THREE.PointLight(0x83dfff,.5,2.5);glow.position.y=.82;lamp.add(glow);
+        });
+      }
+      if(owned.includes('dragon')){
+        const dragon=new THREE.Group();dragon.position.set(2.65,.68,-2.35);decorationGroup.add(dragon);
+        const skin=new THREE.MeshStandardMaterial({color:0x70b98b,roughness:.82});
+        const belly=new THREE.MeshStandardMaterial({color:0xf0d58b,roughness:.9});
+        const body=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),skin);body.scale.set(1.25,.8,1);dragon.add(body);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),skin);head.position.set(.28,.2,.12);dragon.add(head);
+        const snout=new THREE.Mesh(new THREE.SphereGeometry(.13,7,5),belly);snout.position.set(.43,.13,.2);dragon.add(snout);
+        for(const side of [-1,1]){
+          const wing=new THREE.Mesh(new THREE.ConeGeometry(.28,.55,4),new THREE.MeshStandardMaterial({color:0x8f82cb,roughness:.8}));wing.position.set(-.08,.28,side*.32);wing.rotation.z=-.65;wing.rotation.x=side*.55;dragon.add(wing);
+          const horn=new THREE.Mesh(new THREE.ConeGeometry(.065,.22,5),mats.gold);horn.position.set(.2,.42,side*.13);horn.rotation.z=-.25;dragon.add(horn);
+        }
+        const tail=new THREE.Mesh(new THREE.ConeGeometry(.12,.48,6),skin);tail.position.set(-.48,-.03,-.08);tail.rotation.z=Math.PI/2;dragon.add(tail);
+        const eyeMat=new THREE.MeshBasicMaterial({color:0x33253d});[-1,1].forEach(side=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),eyeMat);eye.position.set(.38,.25,.29*side);dragon.add(eye)});
+        dragon.userData.isDragon=true;
+      }
+    }
+    buildOwnedDecorations();
+    window.addEventListener('academyDecorationsChanged',buildOwnedDecorations);
+
     // Floating clouds around the archipelago
     const cloudMat=new THREE.MeshStandardMaterial({color:0xf5f4ee,transparent:true,opacity:.72,roughness:1});
     const clouds=[];
@@ -635,6 +690,7 @@ window.addEventListener('academyTaskStatus',e=>applySubjectTaskStatus(e.detail||
       villagePeople.forEach((v,i)=>{const walk=t*.72+v.phase;const dx=Math.sin(walk)*.58,dz=Math.cos(walk*.83)*.48;v.mesh.position.x=v.originX+dx;v.mesh.position.z=v.originZ+dz;v.mesh.position.y=.62+Math.abs(Math.sin(t*2+v.phase))*.075;v.mesh.rotation.y=Math.atan2(Math.cos(walk)*.58,-Math.sin(walk*.83)*.40);v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-.48:.48)+Math.sin(t*6+v.phase+j*Math.PI)*.62;});v.marker.position.y=1.12+Math.sin(t*3+v.phase)*.09;v.marker.material.emissiveIntensity=1.2+Math.sin(t*4+v.phase)*.6;});
       castle.rotation.y=Math.sin(t*.25)*.025;
       fountainJet.scale.y=.88+Math.sin(t*2.4)*.16;fountainWater.material.emissive=new THREE.Color(0x16445a);fountainWater.material.emissiveIntensity=.15+Math.sin(t*2)*.12;
+      decorationGroup.children.forEach((item,i)=>{if(item.userData.animateJet)item.userData.animateJet.scale.y=.82+Math.sin(t*2.8+i)*.18;if(item.userData.isDragon){item.position.y=.68+Math.sin(t*2.1)*.08;item.rotation.y=Math.sin(t*.8)*.16;}});
       renderer.render(scene,camera);
     }
     function resize(){
