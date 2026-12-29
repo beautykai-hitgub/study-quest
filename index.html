@@ -205,7 +205,7 @@ $('openAchievements').addEventListener('click',openAchievements);$('closeAchieve
 function celebrateTask(){const layer=$('celebrationLayer'),symbols=['✦','✨','⭐','🌟','💫'];layer.innerHTML='';for(let i=0;i<34;i++){const piece=document.createElement('span');piece.className='celebrate-piece';piece.textContent=symbols[i%symbols.length];piece.style.left=(Math.random()*100)+'%';piece.style.setProperty('--drift',((Math.random()-.5)*180)+'px');piece.style.animationDelay=(Math.random()*.45)+'s';layer.appendChild(piece)}layer.classList.add('show');setTimeout(()=>{layer.classList.remove('show');layer.innerHTML=''},2500)}
 const guardianStories={
  '國語':['📚 語文守護者・墨羽','古老書頁記載著勇者的故事。每一次閱讀與書寫，都讓失落的文字重新發光。'],'數學':['🔮 數理守護者・洛格','符文高塔以邏輯為力量。解開一道道難題，就能點亮通往智慧之門的星軌。'],'社會':['🏛️ 時光守護者・瑟雅','時光迴廊收藏著人們的記憶。認識歷史與世界，便能讀懂文明留下的線索。'],'自然':['🌿 自然守護者・芽芽','森林的魔法藏在觀察與好奇之中。每一次探索，都讓生命之樹長出新葉。'],'英文':['🦉 語言守護者・奧利','遠方的魔法信使帶來不同語言。勇敢開口、持續練習，就能讓世界成為朋友。']};
-const decorShop=[{id:'flower',icon:'🌷',name:'星光花圃',cost:8,desc:'為學院小鎮添上一片繽紛花園。'},{id:'fountain',icon:'⛲',name:'月泉噴泉',cost:15,desc:'讓夜晚的廣場閃耀柔和水光。'},{id:'crystal',icon:'💎',name:'水晶路燈',cost:22,desc:'在回家的道路旁點亮魔法燈。'},{id:'dragon',icon:'🐉',name:'迷你龍夥伴',cost:35,desc:'邀請一位小小守護夥伴加入學院。'}];
+const decorShop=[{id:'car',icon:'🚗',name:'汽車',cost:12,desc:'收藏一台日常代步汽車。'},{id:'sports',icon:'🏎️',name:'跑車',cost:20,desc:'收藏一台亮眼跑車。'},{id:'f1',icon:'🏁',name:'F1賽車',cost:28,desc:'收藏賽道級方程式賽車。'},{id:'scooter',icon:'🛵',name:'電動機車',cost:14,desc:'收藏輕巧電動機車。'},{id:'kick',icon:'🛴',name:'滑板車',cost:8,desc:'收藏方便的滑板車。'},{id:'bike',icon:'🚲',name:'腳踏車',cost:8,desc:'收藏環保腳踏車。'},{id:'plane',icon:'✈️',name:'飛機',cost:40,desc:'收藏一架小型飛機。'},{id:'fishing',icon:'🚤',name:'漁船',cost:24,desc:'收藏一艘漁船。'},{id:'yacht',icon:'🛥️',name:'遊艇',cost:36,desc:'收藏一艘豪華遊艇。'}];
 function adventureInit(){
  if(!Number.isFinite(Number(state.gems)))state.gems=0;else state.gems=Math.max(0,Number(state.gems));
  if(!Array.isArray(state.claimedCommissions))state.claimedCommissions=[];
@@ -228,10 +228,10 @@ function renderAdventure(){
  const guardians=houses.map(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject),done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;return {...h,done,total:tasks.length,unlocked:done>0}});
  const shop=decorShop.map(item=>{const owned=state.decorations.includes(item.id),placed=state.placedDecorations.includes(item.id),afford=state.gems>=item.cost;return `<article class="adventure-card"><strong>${item.icon} ${item.name}</strong><p>${item.desc}</p><small>${owned?(placed?'已放置在小鎮':'已收納於魔法箱'):`需要 ✦ ${item.cost} 魔法寶石`}</small><div class="inventory-actions"><button data-buy-decor="${item.id}" ${owned||!afford?'disabled':''}>${owned?'已收藏':'兌換收藏'}</button>${owned?`<button data-place-decor="${item.id}">${placed?'收回魔法箱':'放置到小鎮'}</button>`:''}</div></article>`}).join('');
  const tierHtml=tiers.map(t=>{const key=`${di}-${t.n}`,claimed=state.claimedCommissionTiers.includes(key),ready=count>=t.n;return `<article class="adventure-card"><strong>階段 ${t.n}：${t.label}</strong><p>本日進度達標即可領取，不必等待其他日期。</p><div class="adventure-progress"><i style="width:${Math.min(100,count/t.n*100)}%"></i></div><small>進度 ${Math.min(count,t.n)}/${t.n}　・　獎勵 💎 ${t.reward}</small><br><button data-claim-tier="${t.n}" ${!ready||claimed?'disabled':''}>${claimed?'已領取':ready?`領取 ${t.reward} 顆寶石`:'完成更多任務即可領取'}</button></article>`}).join('');
- $('adventureContent').innerHTML=`<div class="adventure-meta"><span class="adventure-pill">💎 魔法寶石：<b id="gemBalance">${state.gems}</b></span><span class="adventure-pill">🏡 魔法箱：${state.decorations.length}/${decorShop.length}　・　已布置 ${state.placedDecorations.length} 件</span></div><section class="adventure-section"><h3>📜 每日委託｜${day.date}</h3><p class="adventure-note">依照當天完成的任務逐段領取寶石；每一天各自計算，不需要等六天全部完成。</p><div class="adventure-grid">${tierHtml}</div></section><section class="adventure-section"><h3>🛡️ 五科島嶼守護者</h3><div class="adventure-grid">${guardians.map(h=>{const story=guardianStories[h.subject];return `<article class="adventure-card"><strong>${h.crest} ${h.subject}守護者</strong><p>${h.unlocked?story[0]+'：'+story[1]:'完成這座島的第一項學習任務，就能喚醒守護者。'}</p><div class="adventure-progress"><i style="width:${h.total?Math.round(h.done/h.total*100):0}%"></i></div><small>島嶼進度 ${h.done}/${h.total}　・　每項任務完成自動獲得 2 顆寶石</small></article>`}).join('')}</div></section><section class="adventure-section"><h3>🏡 學院裝飾商店</h3><p class="adventure-note">兌換後先存入魔法箱；想布置時再自行選擇「放置到小鎮」，也能隨時收回。</p><div class="adventure-grid">${shop}</div></section><p class="adventure-note">每完成一項學習任務就自動入帳 2 顆寶石；每日委託仍可額外領取階段獎勵。重設所有紀錄會一併重設這些獎勵資料。</p>`;
+ $('adventureContent').innerHTML=`<div class="adventure-meta"><span class="adventure-pill">💎 魔法寶石：<b id="gemBalance">${state.gems}</b></span><span class="adventure-pill">🎁 交通工具收藏：${state.decorations.length}/${decorShop.length}　・　已展示 ${state.placedDecorations.length} 件</span></div><section class="adventure-section"><h3>📜 每日委託｜${day.date}</h3><p class="adventure-note">依照當天完成的任務逐段領取寶石；每一天各自計算，不需要等六天全部完成。</p><div class="adventure-grid">${tierHtml}</div></section><section class="adventure-section"><h3>🛡️ 五科島嶼守護者</h3><div class="adventure-grid">${guardians.map(h=>{const story=guardianStories[h.subject];return `<article class="adventure-card"><strong>${h.crest} ${h.subject}守護者</strong><p>${h.unlocked?story[0]+'：'+story[1]:'完成這座島的第一項學習任務，就能喚醒守護者。'}</p><div class="adventure-progress"><i style="width:${h.total?Math.round(h.done/h.total*100):0}%"></i></div><small>島嶼進度 ${h.done}/${h.total}　・　每項任務完成自動獲得 2 顆寶石</small></article>`}).join('')}</div></section><section class="adventure-section"><h3>📦 魔法寶箱｜交通工具收藏</h3><p class="adventure-note">兌換後先收進寶箱。放置展示時，3D 鏡頭會帶你前往中央島的收藏展示區；收回後仍保留在寶箱。</p><div class="adventure-grid">${shop}</div></section><p class="adventure-note">每完成一項學習任務就自動入帳 2 顆寶石；每日委託仍可額外領取階段獎勵。重設所有紀錄會一併重設這些獎勵資料。</p>`;
  document.querySelectorAll('[data-claim-tier]').forEach(btn=>btn.addEventListener('click',()=>{const tier=Number(btn.dataset.claimTier),key=`${di}-${tier}`,reward={1:2,2:3,3:5}[tier];if(!reward||state.claimedCommissionTiers.includes(key)||completedOnDay(di)<tier)return;state.claimedCommissionTiers.push(key);state.gems=(Number(state.gems)||0)+reward;save();renderAdventure();toast(`每日委託完成！獲得 ${reward} 顆魔法寶石 💎`);celebrateTask()}));
  document.querySelectorAll('[data-buy-decor]').forEach(btn=>btn.addEventListener('click',()=>{const item=decorShop.find(x=>x.id===btn.dataset.buyDecor);if(!item||state.decorations.includes(item.id)||Number(state.gems)<item.cost)return;state.gems=Number(state.gems)-item.cost;state.decorations.push(item.id);save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(`已將${item.name}收進魔法箱！📦`);celebrateTask()}));
- document.querySelectorAll('[data-place-decor]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.placeDecor;if(!state.decorations.includes(key))return;state.placedDecorations=state.placedDecorations.includes(key)?state.placedDecorations.filter(x=>x!==key):[...state.placedDecorations,key];save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(state.placedDecorations.includes(key)?'裝飾已布置到小鎮！🏡':'裝飾已收回魔法箱！📦')}));
+ document.querySelectorAll('[data-place-decor]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.placeDecor;if(!state.decorations.includes(key))return;state.placedDecorations=state.placedDecorations.includes(key)?state.placedDecorations.filter(x=>x!==key):[...state.placedDecorations,key];save();window.dispatchEvent(new Event('academyDecorationsChanged'));renderAdventure();toast(state.placedDecorations.includes(key)?'已放置展示！請查看中央島收藏展示區。🏝️':'已收回魔法箱！📦')}));
 }
 function openAdventure(){adventureInit();renderAdventure();$('adventureBackdrop').classList.add('show')}
 $('openAdventure').addEventListener('click',openAdventure);$('openMagicBox').addEventListener('click',()=>{openAdventure();setTimeout(()=>{const h=[...document.querySelectorAll('.adventure-section h3')].find(x=>x.textContent.includes('學院裝飾商店'));h?.scrollIntoView({behavior:'smooth',block:'start'});},80)});$('closeAdventure').addEventListener('click',()=>$('adventureBackdrop').classList.remove('show'));$('adventureBackdrop').addEventListener('click',e=>{if(e.target===$('adventureBackdrop'))$('adventureBackdrop').classList.remove('show')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('adventureBackdrop').classList.remove('show')});
@@ -394,6 +394,7 @@ if (canvas && stage) {
       }
     }
     const clickable=[];
+    const subjectLandmarks=[];
     subjectData.forEach((d,i)=>{
       const g=new THREE.Group();g.position.set(...d.pos);scene.add(g);g.userData.subject=d.subject;
       const rock=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.05,.95,6,1),mats.stone);
@@ -406,6 +407,7 @@ if (canvas && stage) {
         const peb=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,4),mats.stone);
         peb.position.set(Math.cos(a)*2.05,-.72,Math.sin(a)*2.05);peb.rotation.z=Math.PI;g.add(peb);
       }
+      const baseChildCount=g.children.length;
       makeBuilding(g,d.kind,d.color);
       // Give every subject island its own recognizable low-poly landmark set.
       if(d.kind===0){ // Chinese: spell library and stacked books
@@ -450,6 +452,7 @@ if (canvas && stage) {
       // Floating rune crystals
       const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.35,metalness:.3}));
       crystal.position.set(0,3.05,0);g.add(crystal);g.userData.crystal=crystal;
+      const landmarks=g.children.slice(baseChildCount);landmarks.forEach(m=>m.visible=false);subjectLandmarks.push(landmarks);
       g.userData.baseY=0;clickable.push(g);islandGroups.push(g);
     });
     // Central academy island: a larger, layered hub that anchors the five subject isles.
@@ -495,6 +498,22 @@ if (canvas && stage) {
 
     // Stage 9: owned adventure-shop decorations are physically placed in the 3D academy town.
     const decorationGroup=new THREE.Group();centralIsland.add(decorationGroup);
+    const transportShowcase=new THREE.Group();centralIsland.add(transportShowcase);
+    function buildTransportShowcase(){
+      transportShowcase.clear();
+      if(Array.isArray(state.placedDecorations)&&state.placedDecorations.some(id=>['car','sports','f1','scooter','kick','bike','plane','fishing','yacht'].includes(id))){cameraGoal.set(0,.65,0);radiusGoal=12.5;}
+      const owned=Array.isArray(state.placedDecorations)?state.placedDecorations.filter(id=>['car','sports','f1','scooter','kick','bike','plane','fishing','yacht'].includes(id)):[];
+      const padMat=new THREE.MeshStandardMaterial({color:0xe6d7b5,roughness:1});
+      owned.forEach((id,index)=>{const x=-2.5+(index%3)*2.5,z=-3.05+Math.floor(index/3)*1.05;const pad=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.12,8),padMat);pad.position.set(x,.57,z);transportShowcase.add(pad);
+        const v=new THREE.Group();v.position.set(x,.66,z);transportShowcase.add(v);const bodyMat=new THREE.MeshStandardMaterial({color:[0xd85f54,0x4f82c5,0xe4b64d,0x64a78a,0x9879bd][index%5],metalness:.15,roughness:.55});
+        if(['car','sports','f1'].includes(id)){box(v,id==='f1'?1.05:.82,.2,.42,bodyMat,0,.25,0);box(v,.38,.18,.32,mats.white,-.08,.43,0);for(const wx of [-.27,.27])for(const wz of [-.22,.22]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.07,10),new THREE.MeshStandardMaterial({color:0x292832}));w.rotation.x=Math.PI/2;w.position.set(wx,.12,wz);v.add(w)}if(id==='f1'){box(v,.3,.06,.75,bodyMat,0,.18,-.42);box(v,.3,.06,.65,bodyMat,0,.18,.48)}}
+        else if(['scooter','kick','bike'].includes(id)){const wheelR=id==='bike'?.19:.13;for(const wx of [-.32,.32]){const w=new THREE.Mesh(new THREE.TorusGeometry(wheelR,.035,6,14),new THREE.MeshStandardMaterial({color:0x292832}));w.position.set(wx,.2,0);v.add(w)}box(v,.58,.055,.07,bodyMat,0,.31,0);if(id!=='kick'){const seat=box(v,.18,.06,.16,mats.wood,-.1,.48,0);const handle=box(v,.05,.38,.05,mats.gold,.28,.49,0)}else box(v,.05,.4,.05,mats.gold,.28,.49,0)}
+        else if(id==='plane'){box(v,1.15,.12,.22,bodyMat,0,.3,0);box(v,.24,.18,.85,bodyMat,0,.28,0);cone(v,.12,.4,mats.white,0,.42,.55,6)}
+        else {const hull=box(v,.55,.22,1.05,bodyMat,0,.24,0);hull.scale.z=1.2;box(v,.28,.22,.28,mats.white,0,.45,-.12);if(id==='yacht')box(v,.22,.35,.18,mats.white,0,.68,-.1)}
+        v.scale.setScalar(1.0);
+      });
+    }
+    window.addEventListener('academyDecorationsChanged',buildTransportShowcase);
     function buildOwnedDecorations(){
       decorationGroup.clear();
       const owned=Array.isArray(state.placedDecorations)?state.placedDecorations:[];
@@ -545,7 +564,7 @@ if (canvas && stage) {
         dragon.userData.isDragon=true;
       }
     }
-    buildOwnedDecorations();
+    buildOwnedDecorations();buildTransportShowcase();
     window.addEventListener('academyDecorationsChanged',buildOwnedDecorations);
 
     // Floating clouds around the archipelago
@@ -595,6 +614,15 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
         const roof=new THREE.Mesh(new THREE.ConeGeometry(.34,.38,4),new THREE.MeshStandardMaterial({color:subjectData[i].color}));roof.position.y=.55;roof.rotation.y=Math.PI/4;b.add(roof);
         extra.add(b);b.visible=false;growth.push({mesh:b,subject:subjectData[i].subject,level:[1,2,3][j]});
       }
+      // Island-specific transport and civic milestones: local metro, airport, fishing harbor.
+      const metro=new THREE.Group();metro.position.set(0,.58,1.25);g.add(metro);
+      const metroDeck=box(metro,1.55,.12,.48,new THREE.MeshStandardMaterial({color:0x7c8794}),0,0,0);
+      for(const x of [-.58,.58]){const pillar=box(metro,.12,.65,.12,mats.white,x,.34,0);}
+      const metroTrain=new THREE.Group();box(metroTrain,.58,.22,.3,new THREE.MeshStandardMaterial({color:0x6b9eb4}),0,.22,0);box(metroTrain,.32,.12,.32,mats.white,0,.39,0);metroTrain.position.set(0,.12,0);metro.add(metroTrain);
+      const airport=new THREE.Group();airport.position.set(-1.15,.58,-1.35);g.add(airport);box(airport,1.25,.08,.42,new THREE.MeshStandardMaterial({color:0x777f8b}),0,0,0);box(airport,.22,.12,.22,mats.white,0,.1,0);
+      const harbor=new THREE.Group();harbor.position.set(1.1,.58,-1.35);g.add(harbor);box(harbor,.72,.12,.62,new THREE.MeshStandardMaterial({color:0x9a7655}),0,0,0);
+      metro.visible=false;airport.visible=false;harbor.visible=false;
+      growth.push({mesh:metro,subject:subjectData[i].subject,level:4},{mesh:airport,subject:subjectData[i].subject,level:5},{mesh:harbor,subject:subjectData[i].subject,level:6});
       g.userData.growthGroup=extra;
     });
     // A golden railway loops around the central academy, with sleepers and a moving train.
@@ -657,6 +685,7 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
     const smoke=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+i*.025,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));scene.add(puff);smoke.push(puff);}
     function applyAcademyProgress(data){
       growth.forEach(o=>{const was=o.mesh.visible,now=(data[o.subject]||0)>=o.level;o.mesh.visible=now;if(now&&!was){o.mesh.scale.setScalar(.01);const start=performance.now(),pop=()=>{const q=Math.min(1,(performance.now()-start)/520);o.mesh.scale.setScalar(.01+.99*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(pop)};requestAnimationFrame(pop);}});
+      subjectLandmarks.forEach((items,i)=>items.forEach((m,j)=>{m.visible=(Number(data[subjectData[i].subject])||0)>=Math.min(3,Math.floor(j/4)+1)}));
       const total=Object.values(data).reduce((a,b)=>a+(Number(b)||0),0);
       castle.visible=total>=1;town.visible=total>=1;
       bridgeGroups.forEach(g=>g.visible=total>=8);stations.forEach(o=>o.visible=total>=8);rail.visible=total>=12;train.visible=total>=12;carriageGroups.forEach(g=>g.visible=total>=14);
