@@ -601,11 +601,13 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
     const growth=[];
     makeVillager(centralIsland,-2.0,.15,0);makeVillager(centralIsland,1.95,.15,1);
     makeVillager(centralIsland,-.95,2.45,2);makeVillager(centralIsland,.95,2.45,3);
-    const townMilestones=townBuildings.map((mesh,i)=>{mesh.visible=false;return {mesh,level:[4,8,12,16][i]};});
+    const centralResidents=villagePeople.slice(0,4);
+    const townMilestones=townBuildings.map((mesh,i)=>{mesh.visible=false;return {mesh,level:[10,15,20,25][i]};});
     // Begin with a quiet, mostly empty academy island. Its landmarks arrive as study milestones are reached.
     castle.visible=false;town.visible=false;villagePeople.forEach(p=>p.mesh.visible=false);
     islandGroups.forEach((g,i)=>{
-      makeVillager(g,-.45,.9,i);makeVillager(g,.8,-.85,i+2);
+      const islandResidentA=makeVillager(g,-.45,.9,i);const islandResidentB=makeVillager(g,.8,-.85,i+2);
+      islandResidentA.userData.subjectResidentStage=7;islandResidentB.userData.subjectResidentStage=11;
       const extra=new THREE.Group();extra.position.set(.95,.55,.1);g.add(extra);
       // Three visible construction milestones per subject island.
       for(let j=0;j<3;j++){
@@ -629,8 +631,8 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
     const railPoints=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*2;railPoints.push(new THREE.Vector3(Math.cos(a)*7.1,-.78,Math.sin(a)*5.9));}
     const railCurve=new THREE.CatmullRomCurve3(railPoints);
     const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,180,.055,6,false),new THREE.MeshStandardMaterial({color:0xd6b46d,metalness:.55,roughness:.4}));scene.add(rail);rail.visible=false;
-    const sleeperMat=new THREE.MeshStandardMaterial({color:0x654b42});
-    for(let i=0;i<48;i++){const p=railCurve.getPoint(i/48);const sl=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.18),sleeperMat);sl.position.copy(p);sl.rotation.y=Math.atan2(p.z,p.x)+Math.PI/2;scene.add(sl);sl.visible=false;}
+    const sleeperMat=new THREE.MeshStandardMaterial({color:0x654b42});const railSleepers=[];
+    for(let i=0;i<48;i++){const p=railCurve.getPoint(i/48);const sl=new THREE.Mesh(new THREE.BoxGeometry(.42,.09,.18),sleeperMat);sl.position.copy(p);sl.rotation.y=Math.atan2(p.z,p.x)+Math.PI/2;scene.add(sl);sl.visible=false;railSleepers.push(sl);}
     const train=new THREE.Group();
     const trainBody=new THREE.Mesh(new THREE.BoxGeometry(.9,.42,.55),new THREE.MeshStandardMaterial({color:0xb94f55,metalness:.2,roughness:.5}));trainBody.position.y=.22;train.add(trainBody);
     const trainCab=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,.48),new THREE.MeshStandardMaterial({color:0xf0d18b}));trainCab.position.set(-.12,.62,0);train.add(trainCab);
@@ -685,15 +687,16 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
     const smoke=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+i*.025,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));scene.add(puff);smoke.push(puff);}
     function applyAcademyProgress(data){
       growth.forEach(o=>{const was=o.mesh.visible,now=(data[o.subject]||0)>=o.level;o.mesh.visible=now;if(now&&!was)o.mesh.scale.setScalar(.7);if(now&&!was){o.mesh.scale.setScalar(.01);const start=performance.now(),pop=()=>{const q=Math.min(1,(performance.now()-start)/520);o.mesh.scale.setScalar(.01+.69*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(pop)};requestAnimationFrame(pop);}});
-      subjectLandmarks.forEach((items,i)=>items.forEach((m,j)=>{m.visible=(Number(data[subjectData[i].subject])||0)>=Math.min(3,Math.floor(j/4)+1)}));
+      subjectLandmarks.forEach((items,i)=>items.forEach((m,j)=>{const perStage=Math.max(1,Math.ceil(items.length/12));const stage=Math.min(12,Math.floor(j/perStage)+1);m.visible=(Number(data[subjectData[i].subject])||0)>=stage;}));
       const total=Object.values(data).reduce((a,b)=>a+(Number(b)||0),0);
-      castle.visible=total>=4;town.visible=total>=4;if(castle.visible)castle.scale.setScalar(.7);if(town.visible)town.scale.setScalar(.7);
-      bridgeGroups.forEach(g=>{g.visible=total>=18;if(g.visible)g.scale.setScalar(.7)});stations.forEach(o=>{o.visible=total>=18;if(o.visible)o.scale.setScalar(.7)});rail.visible=total>=22;train.visible=total>=22;carriageGroups.forEach(g=>{g.visible=total>=26;if(g.visible)g.scale.setScalar(.7)});
+      castle.visible=total>=5;town.visible=total>=5;if(castle.visible)castle.scale.setScalar(.7);if(town.visible)town.scale.setScalar(.7);
+      bridgeGroups.forEach((g,i)=>{g.visible=total>=(i+1)*5;if(g.visible)g.scale.setScalar(.7)});stations.forEach((o,i)=>{o.visible=total>=(i+1)*5;if(o.visible)o.scale.setScalar(.7)});rail.visible=total>=30;railSleepers.forEach(sl=>sl.visible=total>=30);train.visible=total>=30;carriageGroups.forEach((g,i)=>{g.visible=total>=35+i*5;if(g.visible)g.scale.setScalar(.7)});
       if(rail.visible)rail.scale.setScalar(.7);if(train.visible)train.scale.setScalar(.7);
       // A tiny car and scooter appear as later town rewards.
       if(!window.__academyVehiclesBuilt){const car=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.24,.38),new THREE.MeshStandardMaterial({color:0xe06c59}));body.position.y=.28;car.add(body);const top=new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.3),new THREE.MeshStandardMaterial({color:0xffd58b}));top.position.y=.49;car.add(top);for(const x of [-.23,.23])for(const z of [-.2,.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.06,10),wheelMat);w.rotation.x=Math.PI/2;w.position.set(x,.12,z);car.add(w);}car.position.set(-1.9,.58,2.65);town.add(car);window.__academyCar=car;const scooter=new THREE.Group();const frame=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.12),new THREE.MeshStandardMaterial({color:0x6b91c8}));frame.position.y=.34;scooter.add(frame);for(const x of [-.22,.22]){const w=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,6,12),wheelMat);w.position.set(x,.16,0);scooter.add(w);}const handle=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.38,6),mats.gold);handle.position.set(.2,.48,0);handle.rotation.z=-.25;scooter.add(handle);scooter.position.set(1.9,.58,2.65);town.add(scooter);window.__academyScooter=scooter;window.__academyVehiclesBuilt=true;}
-      if(window.__academyCar){window.__academyCar.visible=total>=28;window.__academyCar.scale.setScalar(.7)}if(window.__academyScooter){window.__academyScooter.visible=total>=30;window.__academyScooter.scale.setScalar(.7)}
-      villagePeople.forEach(p=>{p.mesh.visible=total>=34;p.mesh.scale.setScalar(.46)});
+      if(window.__academyCar){window.__academyCar.visible=total>=40;window.__academyCar.scale.setScalar(.7)}if(window.__academyScooter){window.__academyScooter.visible=total>=45;window.__academyScooter.scale.setScalar(.7)}
+      centralResidents.forEach((p,i)=>{p.mesh.visible=total>=(i+1)*5;p.mesh.scale.setScalar(.33)});
+      villagePeople.slice(4).forEach(p=>{const n=Number(data[p.mesh.userData.subject])||0;p.mesh.visible=n>=(p.mesh.userData.subjectResidentStage||7);p.mesh.scale.setScalar(.33)});
       townMilestones.forEach(o=>{const was=o.mesh.visible,now=total>=o.level;o.mesh.visible=now;if(now&&!was){o.mesh.scale.setScalar(.01);const start=performance.now(),pop=()=>{const q=Math.min(1,(performance.now()-start)/600);o.mesh.scale.setScalar(.01+.69*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(pop)};requestAnimationFrame(pop);}});
       fountainJet.visible=total>=2;
       // The academy responds immediately to each completed task: subject lights brighten,
