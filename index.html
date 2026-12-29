@@ -87,6 +87,37 @@ body{height:100dvh;overflow:hidden!important}
  .world-hint{bottom:calc(28vh + 15px);font-size:9px}
 }
 @media(max-width:390px){.app>.panel:nth-of-type(1){top:104px;width:132px}.hero{width:calc(100vw - 16px)}.hero h1{font-size:15px}.app>.panel:nth-of-type(3),.app>.panel:nth-of-type(4){max-height:31vh}}
+
+/* Immersive exploration mode: the world is the home screen; study UI appears on demand. */
+html,body{width:100%;height:100%;min-height:100%;overflow:hidden;padding:0!important;margin:0!important;background:#10182b}
+.app{width:100%;max-width:none;height:100%;margin:0;padding:0}
+.hero{display:none!important}
+.world-stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;border:0!important;border-radius:0!important;z-index:1;background:radial-gradient(ellipse at 50% 35%,#8bb9c3 0%,#456f88 48%,#1a2944 100%);overflow:hidden}
+#threeMapCanvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.map-panel{position:static!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.map-panel>.section-title,.map-panel>.map-intro,.map-panel>.island-map,.map-panel>.map-tools{display:none!important}
+.world-hint{position:fixed!important;z-index:4;bottom:14px!important;left:50%!important;transform:translateX(-50%)!important;padding:8px 13px;border-radius:30px;background:#17243bd9;color:#fff4d2;border:1px solid #d7bd7a;font-size:12px;white-space:nowrap;pointer-events:none}
+.app>.panel:nth-of-type(1){position:fixed!important;z-index:5;left:14px!important;top:14px!important;right:auto!important;bottom:auto!important;width:min(260px,calc(100vw - 28px))!important;margin:0!important;padding:12px!important;background:#fff8e8e8!important;backdrop-filter:blur(12px);border-radius:15px!important}
+.app>.panel:nth-of-type(1) .subjects{display:none!important}
+.app>.panel:nth-of-type(3),.app>.panel:nth-of-type(4),.app>.panel:nth-of-type(5),.footer{display:none!important}
+#questDrawer{position:fixed;z-index:10;top:0;right:0;width:min(410px,92vw);height:100dvh;padding:22px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto;background:linear-gradient(160deg,#fff9e9f5,#eee3c9f5);border-left:2px solid #d8bd7c;box-shadow:-16px 0 45px #07132666;transform:translateX(105%);transition:transform .32s ease;backdrop-filter:blur(16px);color:#29243b}
+#questDrawer.open{transform:translateX(0)}
+#questDrawer .drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#questDrawer .drawer-title{font-size:20px;font-weight:900;color:#49365e}
+#closeQuestDrawer{border:1px solid #bba46e;border-radius:50%;width:38px;height:38px;background:#fff4d9;color:#493753;font-size:21px}
+#questDrawer .days{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#questDrawer .daybtn{font-size:11px;padding:9px 3px}
+#questDrawer .task{background:#fffefa}
+#questDrawer .section-title{margin:18px 0 8px}
+#questDrawer #tasks{max-height:none;overflow:visible}
+#questDrawer .drawer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#questDrawer .note{font-size:12px;line-height:1.6}
+#drawerBackdrop{position:fixed;inset:0;z-index:9;background:#07132655;opacity:0;pointer-events:none;transition:opacity .25s}
+#drawerBackdrop.show{opacity:1;pointer-events:auto}
+#openRules{position:fixed;z-index:6;right:14px;top:14px;border:1px solid #d8bd7c;border-radius:22px;padding:10px 14px;background:#17243bd9;color:#fff4d2;font-weight:800;backdrop-filter:blur(10px)}
+@media(max-width:700px){.app>.panel:nth-of-type(1){left:8px!important;top:8px!important;width:190px!important;padding:9px!important}.app>.panel:nth-of-type(1) .big{font-size:20px}#openRules{right:8px;top:8px;padding:8px 10px;font-size:11px}.world-hint{bottom:10px!important;font-size:10px;max-width:calc(100vw - 20px);overflow:hidden}#questDrawer{width:min(100vw,430px);padding:16px 13px calc(20px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#questDrawer,#drawerBackdrop{transition:none}}
+
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png">
 </head>
@@ -107,7 +138,7 @@ body{height:100dvh;overflow:hidden!important}
 <section class="panel"><div class="section-title" id="dayTitle">今日任務</div><div class="small" id="daySummary"></div><div id="tasks"></div></section>
 <section class="panel"><div class="section-title">📖 學院守則</div><p class="note">每完成一項讀書任務，就能獲得 1 枚魔法印記。休息、午睡和桌球是補充魔力的時間，不列入打卡，也不影響完成率。打卡紀錄會自動保存在這台手機的瀏覽器中。</p><div class="btnrow"><button class="btn" id="reset">重設所有紀錄</button><button class="btn" id="installHelp">加入主畫面教學</button></div></section>
 <div class="footer">願知識與勇氣成為你的魔法。完成所有試煉，迎接期末考！ ✦</div>
-</main><div class="toast" id="toast"></div>
+</main><div id="drawerBackdrop"></div><aside id="questDrawer" aria-label="學科任務面板"><div class="drawer-top"><div><div class="eyebrow">ARCANE ACADEMY · QUESTS</div><div class="drawer-title" id="drawerSubjectTitle">學科試煉</div></div><button id="closeQuestDrawer" aria-label="關閉任務面板">×</button></div><div id="drawerDays"></div><div id="drawerTasks"></div><div class="drawer-actions"><button class="btn" id="drawerAllSubjects">返回群島全景</button><button class="btn" id="drawerRules">學院守則／重設紀錄</button></div><p class="note">完成學習任務可獲得魔法印記，紀錄會保存在這台裝置的瀏覽器中。</p></aside><button id="openRules">📜 學院守則</button><div class="toast" id="toast"></div>
 <script>
 const schedule = [{"date": "12/27（日）", "items": [["08:30–09:20", "國語", "L11 課文、語詞（配合學校進度）"], ["09:30–10:20", "數學", "U9 觀念理解、例題"], ["10:30–11:20", "社會", "U4-1 課文及重點整理"], ["14:30–16:30", "休息", "自由活動、親子時間"], ["19:00–19:45", "英文", "L3 單字及發音"], ["19:55–20:40", "自然", "U3-1 課文及重點"], ["20:50–21:30", "國語", "L10 語詞、注音複習（銜接 L11）"]]}, {"date": "1/1（五）", "items": [["08:30–09:20", "國語", "L12 課文及語詞（配合學校進度）"], ["09:30–10:20", "數學", "U10 觀念理解、例題"], ["10:30–11:20", "數學", "U9 習題練習及訂正"], ["14:30–15:20", "社會", "U4-2 課文及重點整理"], ["15:30–16:20", "自然", "U3-2 課文及重點"], ["19:00–19:45", "國語", "L11 語詞、注音及造句複習"], ["19:55–20:40", "英文", "L3 課文、句型練習"], ["20:50–21:30", "社會", "U4-1、U4-2 重點問答"]]}, {"date": "1/2（六）", "items": [["07:30–08:20", "自然", "U4-1 課文及重點"], ["08:30–09:20", "自然", "U4-2 課文及重點"], ["09:30–10:20", "數學", "U10 習題練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U4-3 課文及重點"], ["15:30–16:20", "英文", "L4 單字及發音"], ["19:00–19:45", "國語", "L12 語詞、注音及造句"], ["19:55–20:40", "數學", "U9、U10 易錯題整理"], ["20:50–21:30", "自然", "U3-1、U3-2 重點口頭測驗"]]}, {"date": "1/3（日）", "items": [["08:30–09:20", "國語", "L7、L8 課文及語詞"], ["09:30–10:20", "國語", "L9 課文及語詞"], ["10:30–11:20", "社會", "U5-1 課文及重點"], ["14:30–16:30", "休息", "自由活動、戶外活動"], ["19:00–19:45", "英文", "L4 課文及句型"], ["19:55–20:40", "自然", "U4-3 課文及重點"], ["20:50–21:30", "國語", "L7～L9 語詞小測驗"]]}, {"date": "1/9（六）", "items": [["07:30–08:20", "數學", "U6 觀念及基本題"], ["08:30–09:20", "數學", "U7、U8 觀念及易錯題"], ["09:30–10:20", "數學", "U6～U10 綜合練習"], ["11:00–12:30", "桌球", "固定課程"], ["13:00–14:30", "午睡", "固定午休"], ["14:30–15:20", "社會", "U5-2 課文及重點"], ["15:30–16:20", "社會", "U5-3 課文及重點"], ["19:00–19:45", "國語", "L10 課文、語詞及造句"], ["19:55–20:40", "國語", "L11、L12 課文及重點複習"], ["20:50–21:30", "英文", "L3、L4 單字及句型總整理"]]}, {"date": "1/10（日）", "items": [["08:30–09:20", "國語", "L7～L12 語詞、注音、成語"], ["09:30–10:20", "國語", "閱讀理解、造句、綜合測驗"], ["10:30–11:20", "英文", "L3～L4 單字、句型小考"], ["14:30–16:30", "休息", "自由活動、放鬆"], ["19:00–19:45", "數學", "U9、U10 綜合測驗及訂正"], ["19:55–20:40", "社會", "U4、U5 全範圍重點測驗"], ["20:50–21:30", "自然", "U3、U4 全範圍重點測驗"]]}];
 const KEY='primary-school-final-quest-v1';
@@ -139,6 +170,23 @@ window.addEventListener('selectSubject', (e) => {
     : `目前探索：${houses.find(h=>h.subject===selectedSubject)?.name || selectedSubject}。`;
 });
 
+// Move the existing curriculum controls into a contextual slide-out drawer.
+(()=>{
+ const drawer=document.getElementById('questDrawer'),backdrop=document.getElementById('drawerBackdrop');
+ const days=document.getElementById('days'),tasks=document.getElementById('tasks');
+ const daySection=days?.closest('section'),taskSection=tasks?.closest('section');
+ const dayHost=document.getElementById('drawerDays'),taskHost=document.getElementById('drawerTasks');
+ if(daySection&&dayHost)dayHost.appendChild(daySection);
+ if(taskSection&&taskHost)taskHost.appendChild(taskSection);
+ const open=subject=>{drawer.classList.add('open');backdrop.classList.add('show');document.getElementById('drawerSubjectTitle').textContent=subject==='全部'?'全部學科試煉':`${subject}｜今日任務`;};
+ const close=()=>{drawer.classList.remove('open');backdrop.classList.remove('show')};
+ document.getElementById('closeQuestDrawer').addEventListener('click',close);
+ backdrop.addEventListener('click',close);
+ document.getElementById('openRules').addEventListener('click',()=>{open('全部');document.getElementById('drawerSubjectTitle').textContent='學院守則與學習紀錄';});
+ document.getElementById('drawerAllSubjects').addEventListener('click',()=>{selectedSubject='全部';window.dispatchEvent(new Event('showAllSubjects'));renderIslands();renderTasks();close()});
+ document.getElementById('drawerRules').addEventListener('click',()=>{const reset=document.getElementById('reset');if(reset)reset.click()});
+ window.addEventListener('selectSubject',e=>open(e.detail||'全部'));
+})();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 <script type="module">
