@@ -442,6 +442,50 @@ if (canvas && stage) {
     const wheelMat=new THREE.MeshStandardMaterial({color:0x332d3c,metalness:.4});
     for(const x of [-.28,.28])for(const z of [-.23,.23]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.07,12),wheelMat);w.rotation.x=Math.PI/2;w.position.set(x,.06,z);train.add(w);}
     scene.add(train);
+
+    // Five magical pedestrian bridges connect the central academy to each subject island.
+    // They are visual world objects only; the existing learning state and task logic remain untouched.
+    const bridgeDeckMat=new THREE.MeshStandardMaterial({color:0xc9a879,roughness:.9});
+    const bridgeRailMat=new THREE.MeshStandardMaterial({color:0x8b6849,roughness:.85});
+    const bridgeGlowMat=new THREE.MeshStandardMaterial({color:0xf1d58b,emissive:0x9a7130,emissiveIntensity:.22});
+    const stations=[];
+    subjectData.forEach((d,index)=>{
+      const end=new THREE.Vector3(d.pos[0],.52,d.pos[2]);
+      const dir=new THREE.Vector3(d.pos[0],0,d.pos[2]).normalize();
+      const start=dir.clone().multiplyScalar(3.55);start.y=.52;
+      const finish=end.clone().add(dir.clone().multiplyScalar(-2.48));finish.y=.52;
+      const delta=finish.clone().sub(start);const length=delta.length();
+      const bridge=new THREE.Group();bridge.position.copy(start);bridge.rotation.y=Math.atan2(delta.x,delta.z);scene.add(bridge);
+      const deck=new THREE.Mesh(new THREE.BoxGeometry(.82,.16,length),bridgeDeckMat);deck.position.set(0,0,length/2);deck.castShadow=true;deck.receiveShadow=true;bridge.add(deck);
+      for(let j=0;j<=Math.floor(length/.48);j++){
+        const z=.18+j*.48;
+        const plank=new THREE.Mesh(new THREE.BoxGeometry(.86,.055,.12),bridgeGlowMat);plank.position.set(0,.105,z);bridge.add(plank);
+        for(const side of [-1,1]){
+          const post=new THREE.Mesh(new THREE.BoxGeometry(.09,.48,.09),bridgeRailMat);post.position.set(side*.43,.28,z);bridge.add(post);
+        }
+      }
+      for(const side of [-1,1]){
+        const rail=new THREE.Mesh(new THREE.BoxGeometry(.07,.08,length),mats.gold);rail.position.set(side*.43,.51,length/2);bridge.add(rail);
+      }
+      // A small landing platform and glowing beacon mark each island station.
+      const station=new THREE.Group();station.position.copy(finish);station.rotation.y=Math.atan2(dir.x,dir.z);scene.add(station);
+      const platform=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.18,8),bridgeDeckMat);platform.position.y=.02;station.add(platform);
+      const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.6}));beacon.position.y=.55;station.add(beacon);
+      const beaconStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.48,6),mats.gold);beaconStem.position.y=.3;station.add(beaconStem);
+      stations.push({beacon,phase:index*.9});
+    });
+
+    // Add two passenger carriages behind the locomotive; they follow the same moving rail path.
+    const carriageGroups=[];
+    for(let i=0;i<2;i++){
+      const carriage=new THREE.Group();
+      const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.34,.52),new THREE.MeshStandardMaterial({color:i?0x668e9d:0x8c75ad,roughness:.55}));body.position.y=.2;carriage.add(body);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(.78,.1,.58),new THREE.MeshStandardMaterial({color:0xf0d18b,roughness:.65}));roof.position.y=.43;carriage.add(roof);
+      const windowMat=new THREE.MeshStandardMaterial({color:0xbce5ee,emissive:0x477b8b,emissiveIntensity:.25});
+      for(const side of [-1,1]){const win=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.025),windowMat);win.position.set(0,.27,side*.267);carriage.add(win);}
+      for(const x of [-.22,.22]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.065,10),wheelMat);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.06,0);carriage.add(wheel);}
+      scene.add(carriage);carriageGroups.push(carriage);
+    }
     const smoke=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+i*.025,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));scene.add(puff);smoke.push(puff);}
     function applyAcademyProgress(data){
       growth.forEach(o=>{o.mesh.visible=(data[o.subject]||0)>=o.level;});
@@ -517,7 +561,9 @@ if (canvas && stage) {
         g.userData.crystal.material.emissiveIntensity=active?.9:.28;
       });
       clouds.forEach((c,i)=>{c.position.x+=Math.sin(t*.12+i)*.0009;c.position.z+=Math.cos(t*.1+i)*.0009});
-      const trainPos=railCurve.getPoint((t*.025)%1);const trainTan=railCurve.getTangent((t*.025)%1);train.position.copy(trainPos);train.position.y=-.63;train.rotation.y=Math.atan2(trainTan.x,trainTan.z);
+      const trainU=(t*.025)%1;const trainPos=railCurve.getPoint(trainU);const trainTan=railCurve.getTangent(trainU);train.position.copy(trainPos);train.position.y=-.63;train.rotation.y=Math.atan2(trainTan.x,trainTan.z);
+      carriageGroups.forEach((carriage,i)=>{const u=(trainU-(i+1)*.018+1)%1;const p=railCurve.getPoint(u);const tangent=railCurve.getTangent(u);carriage.position.set(p.x,-.63,p.z);carriage.rotation.y=Math.atan2(tangent.x,tangent.z);});
+      stations.forEach((station,i)=>{station.beacon.rotation.y=t*.7+station.phase;station.beacon.position.y=.55+Math.sin(t*1.7+station.phase)*.07;});
       smoke.forEach((p,i)=>{p.position.set(train.position.x+.28+i*.12,train.position.y+.85+i*.18,train.position.z);p.material.opacity=.45-i*.1;});
       villagePeople.forEach((v,i)=>{v.mesh.position.x=v.baseX+Math.sin(t*.8+v.phase)*.06;v.mesh.position.z=v.baseZ+Math.cos(t*.65+v.phase)*.05;v.mesh.position.y=.62+Math.abs(Math.sin(t*1.5+v.phase))*.025;});
       castle.rotation.y=Math.sin(t*.25)*.025;
