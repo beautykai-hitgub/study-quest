@@ -330,6 +330,29 @@ if (canvas && stage) {
     box(castle,.38,.75,.08,mats.wood,0,.48,.88);
     const castleLight=new THREE.PointLight(0xffd77a,1.5,7);castleLight.position.set(0,2.5,0);castle.add(castleLight);
 
+    // A welcoming magical town grows around the academy castle.
+    const town=new THREE.Group();centralIsland.add(town);
+    const plaza=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.07,12),new THREE.MeshStandardMaterial({color:0xd9c9a8,roughness:1}));
+    plaza.position.set(0,.53,2.18);town.add(plaza);
+    const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,.22,10),mats.white);fountainBase.position.set(0,.68,2.18);town.add(fountainBase);
+    const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.08,12),mats.water);fountainWater.position.set(0,.82,2.18);town.add(fountainWater);
+    const fountainJet=new THREE.Mesh(new THREE.ConeGeometry(.12,.48,8),new THREE.MeshStandardMaterial({color:0x9be7f4,transparent:true,opacity:.8,emissive:0x397f9a,emissiveIntensity:.35}));fountainJet.position.set(0,1.08,2.18);town.add(fountainJet);
+    const townBuildings=[];
+    [[-2.35,1.25,0xc98f68,0],[2.35,1.25,0x7b9bc4,2],[-2.3,-1.55,0x9c82bb,2],[2.3,-1.55,0xd6ad62,0]].forEach((v,i)=>{
+      const house=new THREE.Group();house.position.set(v[0],.48,v[1]);house.scale.setScalar(.56);makeBuilding(house,v[3],v[2]);town.add(house);townBuildings.push(house);
+      const awning=box(house,.95,.12,.72,new THREE.MeshStandardMaterial({color:v[2]}),0,1.12,.2);
+      awning.rotation.z=-.08;
+    });
+    const lampMat=new THREE.MeshStandardMaterial({color:0x493b58,metalness:.35,roughness:.55});
+    const lampGlowMat=new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffc85b,emissiveIntensity:1.4});
+    [[-1.25,2.25],[1.25,2.25],[-2.7,0],[2.7,0]].forEach(([x,z])=>{
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.9,6),lampMat);pole.position.set(x,.98,z);town.add(pole);
+      const orb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),lampGlowMat);orb.position.set(x,1.48,z);town.add(orb);
+      const light=new THREE.PointLight(0xffd58a,.38,2.5);light.position.copy(orb.position);town.add(light);
+    });
+    const townWalk=new THREE.Mesh(new THREE.TorusGeometry(2.05,.055,5,48),new THREE.MeshStandardMaterial({color:0xd9c69d}));
+    townWalk.rotation.x=Math.PI/2;townWalk.position.y=.53;town.add(townWalk);
+
     // Floating clouds around the archipelago
     const cloudMat=new THREE.MeshStandardMaterial({color:0xf5f4ee,transparent:true,opacity:.72,roughness:1});
     const clouds=[];
@@ -355,6 +378,9 @@ if (canvas && stage) {
       parent.add(v);villagePeople.push({mesh:v,baseX:x,baseZ:z,phase:index*1.7});return v;
     }
     const growth=[];
+    makeVillager(centralIsland,-2.0,.15,0);makeVillager(centralIsland,1.95,.15,1);
+    makeVillager(centralIsland,-.95,2.45,2);makeVillager(centralIsland,.95,2.45,3);
+    const townMilestones=townBuildings.map((mesh,i)=>{mesh.visible=false;return {mesh,level:(i+1)*8};});
     islandGroups.forEach((g,i)=>{
       makeVillager(g,-.45,.9,i);makeVillager(g,.8,-.85,i+2);
       const extra=new THREE.Group();extra.position.set(.95,.55,.1);g.add(extra);
@@ -383,6 +409,9 @@ if (canvas && stage) {
     const smoke=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.09+i*.025,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));scene.add(puff);smoke.push(puff);}
     function applyAcademyProgress(data){
       growth.forEach(o=>{o.mesh.visible=(data[o.subject]||0)>=o.level*2;});
+      const total=Object.values(data).reduce((a,b)=>a+(Number(b)||0),0);
+      townMilestones.forEach(o=>{o.mesh.visible=total>=o.level;});
+      fountainJet.visible=total>=8;
       islandGroups.forEach(g=>{const n=data[g.userData.subject]||0;g.userData.glow.intensity=n?Math.min(2.8,.5+n*.12):.25;});
     }
     window.addEventListener('academyProgress',e=>applyAcademyProgress(e.detail||{}));
@@ -454,6 +483,7 @@ if (canvas && stage) {
       smoke.forEach((p,i)=>{p.position.set(train.position.x+.28+i*.12,train.position.y+.85+i*.18,train.position.z);p.material.opacity=.45-i*.1;});
       villagePeople.forEach((v,i)=>{v.mesh.position.x=v.baseX+Math.sin(t*.8+v.phase)*.06;v.mesh.position.z=v.baseZ+Math.cos(t*.65+v.phase)*.05;v.mesh.position.y=.62+Math.abs(Math.sin(t*1.5+v.phase))*.025;});
       castle.rotation.y=Math.sin(t*.25)*.025;
+      fountainJet.scale.y=.88+Math.sin(t*2.4)*.16;fountainWater.material.emissive=new THREE.Color(0x16445a);fountainWater.material.emissiveIntensity=.15+Math.sin(t*2)*.12;
       renderer.render(scene,camera);
     }
     function resize(){
