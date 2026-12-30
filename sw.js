@@ -1,4 +1,4 @@
-const CACHE = 'study-quest-v3d5';
+const CACHE = 'study-quest-v3d6';
 const ASSETS = [
   './',
   './index.html',
