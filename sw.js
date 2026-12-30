@@ -1,4 +1,4 @@
-const CACHE = 'study-quest-v3d4';
+const CACHE = 'study-quest-v3d5';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE).then(cache => cache.addAll(ASSETS).catch(error => { console.warn('部分快取資源未能預先儲存', error); }))
   );
   self.skipWaiting();
 });

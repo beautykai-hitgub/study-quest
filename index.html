@@ -277,7 +277,24 @@ window.addEventListener('selectSubject', (e) => {
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// CDN 載入採雙來源備援；避免單一 CDN 暫時連線失敗就直接讓整個 3D 模組停止。
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+  console.warn('Three.js primary CDN failed; trying fallback.', primaryError);
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (fallbackError) {
+    console.error('Both Three.js CDN sources failed.', fallbackError);
+    const loadingFallback = document.getElementById('worldLoading');
+    if (loadingFallback) {
+      loadingFallback.classList.remove('hidden');
+      loadingFallback.textContent = '3D 元件暫時無法連線（兩個來源皆失敗）。請確認網路後重新整理；讀書進度不受影響。';
+    }
+    throw fallbackError;
+  }
+}
 
 const canvas = document.getElementById('threeMapCanvas');
 const loading = document.getElementById('worldLoading');
@@ -798,7 +815,8 @@ window.addEventListener('academyTaskStatus',e=>applySubjectTaskStatus(e.detail||
     window.addEventListener('showAllSubjects',()=>{cameraGoal.set(0,.6,0);radiusGoal=18;});
   } catch(err) {
     console.error('3D map could not start',err);
-    loading.textContent='立體地圖載入失敗，請確認網路連線後重新整理。';
+    loading.classList.remove('hidden');
+    loading.textContent='3D 地圖初始化失敗；讀書課表與打卡仍可正常使用。請重新整理，若持續發生請回報此訊息。';
   }
 }
 </script>
