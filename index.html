@@ -227,7 +227,7 @@ const isFixedItem=it=>['休息','午餐休息','午休','午睡','固定休息',
 const studyItems=()=>schedule.flatMap((d,di)=>d.items.map((it,ii)=>({it,di,ii})).filter(x=>!isFixedItem(x.it)));
 function save(){state.gems=Math.max(0,Number(state.gems)||0);localStorage.setItem(KEY,JSON.stringify(state));renderProgress();renderAchievements();if($('adventureContent'))renderAdventure()}
 function id(di,ii){return `${di}-${ii}`}
-function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';const bySubject={};houses.forEach(h=>{const a=studyItems().filter(x=>x.it[1]===h.subject);bySubject[h.subject]=a.filter(x=>state.done.includes(id(x.di,x.ii))).length});const growthData={...bySubject};Object.entries(state.academyGrowthCarryover||{}).forEach(([subject,count])=>{if(growthData[subject]!==undefined)growthData[subject]=Math.max(growthData[subject],Number(count)||0)});window.academyProgressSnapshot = {...growthData};window.dispatchEvent(new CustomEvent('academyProgress',{detail:growthData}));
+function renderProgress(){const all=studyItems().length,done=state.done.length,pct=Math.round(done/all*100);$('progressText').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('taskCount').textContent=`已完成 ${done} / ${all} 項試煉`;$('starCount').textContent=`✦ ${done} 枚魔法印記`;$('level').textContent=pct===100?'🏆 大法師・試煉全制霸':pct>=70?'🪄 高年級・魔法學徒':pct>=35?'📜 中年級・咒語見習生':'✨ 一年級・見習巫師';const bySubject={};houses.forEach(h=>{const a=studyItems().filter(x=>x.it[1]===h.subject);bySubject[h.subject]=a.filter(x=>state.done.includes(id(x.di,x.ii))).length});const growthData={...bySubject};Object.entries(state.academyGrowthCarryover||{}).forEach(([subject,count])=>{if(growthData[subject]!==undefined)growthData[subject]=Math.max(growthData[subject],Number(count)||0)});window.academyProgressSnapshot = {...growthData};const reviewItems=studyItems().filter(x=>/複習|回顧|錯題|總整理|總複習|綜合測驗/.test(String(x.it[2]||'')));const reviewDone=reviewItems.filter(x=>state.done.includes(id(x.di,x.ii))).length;window.academyReviewSnapshot=reviewDone;window.dispatchEvent(new CustomEvent('academyReviewProgress',{detail:{completed:reviewDone,total:reviewItems.length}}));window.dispatchEvent(new CustomEvent('academyProgress',{detail:growthData}));
 const subjectStatus={};houses.forEach(h=>{const tasks=studyItems().filter(x=>x.it[1]===h.subject);const completed=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;subjectStatus[h.subject]={completed,total:tasks.length,complete:tasks.length>0&&completed>=tasks.length};});
 window.dispatchEvent(new CustomEvent('academyTaskStatus',{detail:subjectStatus}));renderIslands()}
 function renderIslands(){const all=studyItems();$('islandMap').innerHTML=houses.map(h=>{const tasks=all.filter(x=>x.it[1]===h.subject);const done=tasks.filter(x=>state.done.includes(id(x.di,x.ii))).length;const pct=tasks.length?Math.round(done/tasks.length*100):0;return `<button class="island ${selectedSubject===h.subject?'active':''}" data-subject="${h.subject}"><span class="crest">${h.crest}</span><strong>${h.name}</strong><small>${h.subject} · ${done}/${tasks.length} 試煉</small><div class="mini-bar"><i style="width:${pct}%"></i></div></button>`}).join('');document.querySelectorAll('[data-subject]').forEach(b=>b.addEventListener('click',()=>{selectedSubject=b.dataset.subject;renderIslands();renderTasks();$('allSubjects').classList.remove('active');$('mapHint').textContent=`目前探索：${houses.find(h=>h.subject===selectedSubject).name}。點「顯示全部學科」可回到完整任務。`}));$('allSubjects').onclick=()=>{selectedSubject='全部';window.dispatchEvent(new Event('showAllSubjects'));renderIslands();renderTasks();$('allSubjects').classList.add('active');$('mapHint').textContent='已顯示全部學科任務。'};$('allSubjects').classList.toggle('active',selectedSubject==='全部')}
@@ -663,7 +663,17 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
     makeVillager(centralIsland,-2.0,.15,0);makeVillager(centralIsland,1.95,.15,1);
     makeVillager(centralIsland,-.95,2.45,2);makeVillager(centralIsland,.95,2.45,3);
     const centralResidents=villagePeople.slice(0,4);
-    const townMilestones=townBuildings.map((mesh,i)=>{mesh.visible=false;return {mesh,level:[10,15,20,25][i]};});
+    // Central-island review reward buildings: one visible building per completed review task.
+    const reviewRewardBuildings=townBuildings.slice();
+    const rewardPalette=[0xc98f68,0x7b9bc4,0x9c82bb,0xd6ad62,0x8eb58a,0xc78da4,0x7faeae,0xb99bce,0xd2a56f,0x83a6c8,0xb6a56e,0x9cbb9a,0xc18f78,0x8d9fca,0xc49bb7,0x9bb6a4];
+    const rewardSlots=[];
+    for(let i=0;i<16;i++){
+      const angle=(i/16)*Math.PI*2-Math.PI/2;
+      const radius=i<8?2.85:2.35;
+      const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+      const house=new THREE.Group();house.position.set(x,.49,z);house.scale.setScalar(.34);makeBuilding(house,i%4,rewardPalette[i]);town.add(house);house.visible=false;reviewRewardBuildings.push(house);rewardSlots.push(house);
+    }
+    reviewRewardBuildings.forEach(mesh=>mesh.visible=false);
     // Begin with a quiet, mostly empty academy island. Its landmarks arrive as study milestones are reached.
     castle.visible=false;town.visible=false;villagePeople.forEach(p=>p.mesh.visible=false);
     islandGroups.forEach((g,i)=>{
@@ -778,13 +788,16 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
         p.mesh.visible=n>=threshold;
         p.mesh.scale.setScalar(.85);
       });
-      townMilestones.forEach(o=>{const was=o.mesh.visible,now=total>=o.level;o.mesh.visible=now;if(now&&!was){o.mesh.scale.setScalar(.01);const start=performance.now(),pop=()=>{const q=Math.min(1,(performance.now()-start)/600);o.mesh.scale.setScalar(.01+.69*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(pop)};requestAnimationFrame(pop);}});
+      // Review tasks grow the central town independently from subject-island progress.
+      const reviewCount=Number(window.academyReviewSnapshot)||0;
+      reviewRewardBuildings.forEach((mesh,i)=>{const was=mesh.visible,now=i<reviewCount;mesh.visible=now;if(now&&!was){const target=mesh.userData.rewardScale||(i<4?.56:.34);mesh.scale.setScalar(.01);const start=performance.now(),pop=()=>{const q=Math.min(1,(performance.now()-start)/560);mesh.scale.setScalar(.01+(target-.01)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(pop)};requestAnimationFrame(pop);}});
       fountainJet.visible=total>=2;
       // The academy responds immediately to each completed task: subject lights brighten,
       // while town buildings and the fountain unlock at clear cumulative milestones.
       islandGroups.forEach(g=>{const n=data[g.userData.subject]||0;g.userData.glow.intensity=n?Math.min(2.8,.5+n*.12):.25;});
     }
     window.addEventListener('academyProgress',e=>applyAcademyProgress(e.detail||{}));
+    window.addEventListener('academyReviewProgress',e=>{window.academyReviewSnapshot=Number(e.detail?.completed)||0;applyAcademyProgress(window.academyProgressSnapshot||{});});
 function applySubjectTaskStatus(data){villagePeople.forEach(person=>{const subject=person.mesh.userData.subject;if(!subject)return;const status=data[subject];const complete=!!status?.complete;person.mesh.userData.subjectComplete=complete;person.marker.visible=!complete;});}
 window.addEventListener('academyTaskStatus',e=>applySubjectTaskStatus(e.detail||{}));
     // Restore construction levels from the learner's saved check-ins.
@@ -793,6 +806,7 @@ window.addEventListener('academyTaskStatus',e=>applySubjectTaskStatus(e.detail||
       const done=saved.done||[];const totals={};subjectData.forEach(d=>totals[d.subject]=0);
       const scheduleData=window.academySchedule||[];
       done.forEach(key=>{const parts=String(key).split('-').map(Number);const subject=scheduleData[parts[0]]?.[parts[1]];if(subject&&totals[subject]!==undefined)totals[subject]++;});
+      const reviewCount=done.filter(key=>{const [di,ii]=String(key).split('-').map(Number);const item=schedule[di]?.items?.[ii];return item&&!isFixedItem(item)&&/複習|回顧|錯題|總整理|總複習|綜合測驗/.test(String(item[2]||''));}).length;window.academyReviewSnapshot=reviewCount;
       applyAcademyProgress(totals);
       const subjectStatus={};subjectData.forEach(d=>subjectStatus[d.subject]={completed:totals[d.subject]||0,total:scheduleData.reduce((n,day)=>n+day.filter(subject=>subject===d.subject).length,0)});
       Object.values(subjectStatus).forEach(s=>s.complete=s.total>0&&s.completed>=s.total);applySubjectTaskStatus(subjectStatus);
