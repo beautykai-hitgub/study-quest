@@ -1,9 +1,5 @@
-魔法學院 3D 載入備援修正版
+魔法學院 3D 車站初始化錯誤修正版
 
-請將本資料夾內所有檔案直接上傳至 GitHub Pages 專案根目錄，並覆蓋同名檔案。
+更新內容：修正車站資料結構。車站動畫資料原本只保存 beacon 與 phase，進度更新卻把它當成 THREE.Group 使用 visible 與 scale，導致 setScalar 讀取 undefined 並中斷 3D 初始化。現在同時保存 station mesh 與 beacon，解鎖時正確控制車站群組。
 
-本 ZIP 已整理為單層：解壓縮後可直接看到 index.html、sw.js、manifest.webmanifest 與圖示檔。
-不需要再解壓縮任何其他 ZIP。
-
-注意：此版本主要處理 Three.js CDN 載入備援及 Service Worker 快取版本；六天讀書進度總表尚未完成逐列核對，不應視為課表修正版。
-上傳後請等待 GitHub Pages 部署完成，再以無痕視窗或強制重新整理測試。
+上傳方式：解壓縮後，將全部檔案上傳到 GitHub Pages 專案根目錄並覆蓋同名檔案。不要刪除瀏覽器資料。

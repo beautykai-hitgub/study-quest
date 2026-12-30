@@ -689,7 +689,7 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
       const platform=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.18,8),bridgeDeckMat);platform.position.y=.02;station.add(platform);
       const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.6}));beacon.position.y=.55;station.add(beacon);
       const beaconStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.48,6),mats.gold);beaconStem.position.y=.3;station.add(beaconStem);
-      stations.push({beacon,phase:index*.9});
+      stations.push({mesh:station,beacon,phase:index*.9});
     });
 
     // Add two passenger carriages behind the locomotive; they follow the same moving rail path.
@@ -709,7 +709,7 @@ v.userData.completeGreetings=['太棒了！這座島的任務都完成了，今�
       subjectLandmarks.forEach((items,i)=>items.forEach((m,j)=>{const perStage=Math.max(1,Math.ceil(items.length/12));const stage=Math.min(12,Math.floor(j/perStage)+1);m.visible=(Number(data[subjectData[i].subject])||0)>=stage;}));
       const total=Object.values(data).reduce((a,b)=>a+(Number(b)||0),0);
       castle.visible=total>=5;town.visible=total>=5;if(castle.visible)castle.scale.setScalar(.7);if(town.visible)town.scale.setScalar(.7);
-      bridgeGroups.forEach((g,i)=>{g.visible=total>=(i+1)*5;if(g.visible)g.scale.setScalar(.7)});stations.forEach((o,i)=>{o.visible=total>=(i+1)*5;if(o.visible)o.scale.setScalar(.7)});rail.visible=total>=15;railSleepers.forEach(sl=>sl.visible=total>=15);train.visible=total>=15;carriageGroups.forEach((g,i)=>{g.visible=total>=20+i*5;if(g.visible)g.scale.setScalar(.7)});
+      bridgeGroups.forEach((g,i)=>{g.visible=total>=(i+1)*5;if(g.visible)g.scale.setScalar(.7)});stations.forEach((o,i)=>{o.mesh.visible=total>=(i+1)*5;if(o.mesh.visible)o.mesh.scale.setScalar(.7)});rail.visible=total>=15;railSleepers.forEach(sl=>sl.visible=total>=15);train.visible=total>=15;carriageGroups.forEach((g,i)=>{g.visible=total>=20+i*5;if(g.visible)g.scale.setScalar(.7)});
       if(rail.visible)rail.scale.setScalar(.7);if(train.visible)train.scale.setScalar(.7);
       // A tiny car and scooter appear as later town rewards.
       if(!window.__academyVehiclesBuilt){const car=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(.72,.24,.38),new THREE.MeshStandardMaterial({color:0xe06c59}));body.position.y=.28;car.add(body);const top=new THREE.Mesh(new THREE.BoxGeometry(.36,.2,.3),new THREE.MeshStandardMaterial({color:0xffd58b}));top.position.y=.49;car.add(top);for(const x of [-.23,.23])for(const z of [-.2,.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.06,10),wheelMat);w.rotation.x=Math.PI/2;w.position.set(x,.12,z);car.add(w);}car.position.set(-1.9,.58,2.65);town.add(car);window.__academyCar=car;const scooter=new THREE.Group();const frame=new THREE.Mesh(new THREE.BoxGeometry(.48,.09,.12),new THREE.MeshStandardMaterial({color:0x6b91c8}));frame.position.y=.34;scooter.add(frame);for(const x of [-.22,.22]){const w=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,6,12),wheelMat);w.position.set(x,.16,0);scooter.add(w);}const handle=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.38,6),mats.gold);handle.position.set(.2,.48,0);handle.rotation.z=-.25;scooter.add(handle);scooter.position.set(1.9,.58,2.65);town.add(scooter);window.__academyScooter=scooter;window.__academyVehiclesBuilt=true;}
